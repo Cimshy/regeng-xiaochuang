@@ -1,0 +1,15 @@
+# PyInstaller
+build/build/
+build/dist/
+build/热梗小窗.html
+build/*.spec
+__pycache__/
+*.pyc
+
+# 大文件走 Release，不进仓库
+*.exe
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
