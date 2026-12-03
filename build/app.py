@@ -4,6 +4,89 @@ import sys
 import webview
 
 
+def write_clipboard(text):
+    """直接用 Win32 写剪贴板，绕开 WebView 里的权限限制。"""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        CF_UNICODETEXT = 13
+        GMEM_MOVEABLE = 0x0002
+        k32 = ctypes.windll.kernel32
+        u32 = ctypes.windll.user32
+
+        # 64 位下必须声明类型，否则句柄会被截断成 32 位
+        k32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+        k32.GlobalAlloc.restype = wintypes.HGLOBAL
+        k32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+        k32.GlobalLock.restype = ctypes.c_void_p
+        k32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+        k32.GlobalUnlock.restype = wintypes.BOOL
+        u32.OpenClipboard.argtypes = [wintypes.HWND]
+        u32.OpenClipboard.restype = wintypes.BOOL
+        u32.EmptyClipboard.restype = wintypes.BOOL
+        u32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+        u32.SetClipboardData.restype = wintypes.HANDLE
+        u32.CloseClipboard.restype = wintypes.BOOL
+
+        if not u32.OpenClipboard(None):
+            return False
+        try:
+            u32.EmptyClipboard()
+            raw = text.encode("utf-16-le")
+            size = len(raw) + 2
+            handle = k32.GlobalAlloc(GMEM_MOVEABLE, size)
+            if not handle:
+                return False
+            ptr = k32.GlobalLock(handle)
+            if not ptr:
+                return False
+            ctypes.memmove(ptr, raw, len(raw))
+            k32.GlobalUnlock(handle)
+            if not u32.SetClipboardData(CF_UNICODETEXT, handle):
+                return False
+            return True
+        finally:
+            u32.CloseClipboard()
+    except Exception:
+        return False
+
+
+def read_clipboard():
+    """自测用：读回剪贴板文本。"""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        CF_UNICODETEXT = 13
+        u32 = ctypes.windll.user32
+        k32 = ctypes.windll.kernel32
+        u32.OpenClipboard.argtypes = [wintypes.HWND]
+        u32.OpenClipboard.restype = wintypes.BOOL
+        u32.GetClipboardData.argtypes = [wintypes.UINT]
+        u32.GetClipboardData.restype = wintypes.HANDLE
+        k32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+        k32.GlobalLock.restype = ctypes.c_void_p
+        k32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+
+        if not u32.OpenClipboard(None):
+            return ""
+        try:
+            handle = u32.GetClipboardData(CF_UNICODETEXT)
+            if not handle:
+                return ""
+            ptr = k32.GlobalLock(handle)
+            if not ptr:
+                return ""
+            value = ctypes.c_wchar_p(ptr).value or ""
+            k32.GlobalUnlock(handle)
+            return value
+        finally:
+            u32.CloseClipboard()
+    except Exception:
+        return ""
+
+
 class Api:
     """暴露给页面 JS 的窗口控制。"""
 
@@ -30,6 +113,9 @@ class Api:
         self.top = not self.top
         self.win.on_top = self.top
         return self.top
+
+    def copy(self, text):
+        return write_clipboard(str(text or ""))
 
 
 def base_dir():
