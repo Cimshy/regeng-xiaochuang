@@ -240,6 +240,8 @@
   .btn:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28);}
   .btn.main{background:linear-gradient(100deg,var(--lime),var(--neon3));color:#08080c;border:none;font-weight:900;}
   .btn.main:hover{filter:brightness(1.08);box-shadow:0 0 22px rgba(198,255,61,.35);}
+  .btn.copy:hover{border-color:rgba(34,211,238,.55);color:#8ef3ff;box-shadow:0 0 16px rgba(34,211,238,.22);}
+  .btn.copy:active{transform:scale(.96);}
   .btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
 
   /* ===== 故事窗口 ===== */
@@ -407,8 +409,12 @@
   <!-- ===== 底栏 ===== -->
   <div class="foot">
     <div class="prog"><i id="prog"></i></div>
-    <div class="hint"><kbd>空格</kbd> 换一条 · <kbd>←</kbd> 回看 · <kbd>S</kbd> 故事</div>
+    <div class="hint"><kbd>空格</kbd> 换一条 · <kbd>←</kbd> 回看 · <kbd>C</kbd> 复制 · <kbd>S</kbd> 故事</div>
     <div class="nav">
+      <div class="btn copy" id="btnCopy" title="复制当前这条">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M6 15H5a2 2 0 01-2-2V5a2 2 0 012-2h8a2 2 0 012 2v1"/></svg>
+        复制
+      </div>
       <div class="btn" id="btnStory" title="故事模式">
         <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15.5H6.5A2.5 2.5 0 004 21z"/><path d="M20 18.5v2.5H6.5"/></svg>
         故事
@@ -915,6 +921,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.key.toLowerCase() === "s"){ e.preventDefault(); openStoryDir(); return; }
+  if (e.key.toLowerCase() === "c"){ e.preventDefault(); copyCurrent(); return; }
   if (e.code === "Space"){ e.preventDefault(); next(false); }
   else if (e.key === "ArrowRight"){ next(false); }
   else if (e.key === "ArrowLeft"){ prev(); }
@@ -931,16 +938,40 @@ function toast(msg, icon){
   clearTimeout(toast._t);
   toast._t = setTimeout(() => toastEl.classList.remove("on"), 1500);
 }
-$("card").addEventListener("dblclick", () => {
-  const text = pool[pos].t.replace(/[<>]/g, "") + " —— " + pool[pos].d;
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text)
-      .then(() => toast("已复制，拿去发群里"))
-      .catch(() => toast("复制失败，手动选一下"));
-  } else {
-    toast("这个环境不给复制权限");
+/* 双击 / 按钮 / C 键复制 */
+function copyCurrent(){
+  const it = pool[pos];
+  if (!it) return;
+  const text = [it.t.replace(/[<>]/g, ""), it.d, it.tm ? "热榜 " + it.tm : ""]
+    .filter(Boolean).join(" —— ");
+  const done = () => toast("已复制，拿去发群里");
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "-999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok ? done() : toast("复制失败，手动选一下");
+    } catch (e){ toast("这个环境不给复制权限"); }
+  };
+  // 桌面壳：交给 Python 直接写系统剪贴板，最稳
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.copy){
+    window.pywebview.api.copy(text)
+      .then(ok => ok ? done() : fallback())
+      .catch(fallback);
+    return;
   }
-});
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+$("card").addEventListener("dblclick", copyCurrent);
 
 /* 窗口按钮：桌面壳里走 pywebview API，网页里降级 */
 const isShell = () => window.pywebview && window.pywebview.api;
@@ -1161,6 +1192,7 @@ function closeStory(){
 }
 
 $("btnStory").onclick = openStoryDir;
+$("btnCopy").onclick = copyCurrent;
 $("rClose").onclick = closeStory;
 $("rNext").onclick = pageNext;
 $("rPrev").onclick = pagePrev;
