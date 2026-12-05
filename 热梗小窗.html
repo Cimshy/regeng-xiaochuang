@@ -154,7 +154,6 @@
   }
   .heat{font-size:11px;color:var(--faint);letter-spacing:.04em;}
   .heat b{font-weight:600;color:var(--muted);}
-  .cardIdx{margin-left:auto;font-size:11px;color:var(--faint);letter-spacing:.08em;font-variant-numeric:tabular-nums;}
 
   .quote{
     font-size:clamp(24px, 4.2vw, 52px);line-height:1.45;font-weight:600;letter-spacing:.01em;
@@ -329,7 +328,6 @@
         <div class="cardTop">
           <span class="tag" id="tag">生活梗</span>
           <span class="heat">热度 <b id="heat">86%</b></span>
-          <span class="cardIdx" id="cardIdx">001 / 360</span>
         </div>
         <p class="quote" id="quote"></p>
         <p class="desc" id="desc"></p>
@@ -780,7 +778,7 @@ const PREF_KEY = "rg_prefs_v2";
 /* ================= 状态 ================= */
 const $ = id => document.getElementById(id);
 const quoteEl = $("quote"), descEl = $("desc"), idxEl = $("idx"),
-      tagEl = $("tag"), heatEl = $("heat"), cardIdxEl = $("cardIdx"),
+      tagEl = $("tag"), heatEl = $("heat"),
       stageEl = $("stage"),
       progEl = $("prog"), progBar = $("progBar");
 
@@ -883,7 +881,6 @@ function paint(item){
     descEl.classList.remove("empty");
     tagEl.textContent = "—";
     heatEl.textContent = "—";
-    cardIdxEl.textContent = "000 / 000";
     idxEl.textContent = FILTER_NAME[filter] + " · 0 条";
     return;
   }
@@ -892,7 +889,6 @@ function paint(item){
   descEl.classList.toggle("empty", !item.d);
   tagEl.textContent = TAG_NAME[item.c] || item.c || "热梗";
   heatEl.textContent = heatOf((item.t || "") + (item.d || "")) + "%";
-  cardIdxEl.textContent = String(pos + 1).padStart(3, "0") + " / " + String(pool.length).padStart(3, "0");
   idxEl.textContent = FILTER_NAME[filter] + " · " + pool.length + " 条";
 }
 
