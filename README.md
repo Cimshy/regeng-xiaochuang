@@ -6,9 +6,20 @@
 
 ## 下载
 
-- **Windows 免安装版**：[Release v1.0.0](https://github.com/Cimshy/regeng-xiaochuang/releases/tag/v1.0.0) → `regeng-xiaochuang-v1.0.0.exe`，双击即用，不用装 Python。
+- **Windows 免安装版（v2）**：[Release v2.0.0](https://github.com/Cimshy/regeng-xiaochuang/releases/tag/v2.0.0) → `regeng-xiaochuang-v2.0.0.exe`，双击即用，不用装 Python。
 - **网页版**：直接打开仓库里的 `热梗小窗.html`。
 - **只支持 Windows 10/11（x64）。** exe 是 Windows 可执行文件，macOS、Linux 跑不了；渲染用系统自带的 WebView2，个别精简系统需要单独安装。
+
+## 版本
+
+当前是 v2 极简版，v1 霓虹版完整保留在仓库里，随时可以回看或下载。
+
+| 版本 | 界面 | 内容 | 去哪儿拿 |
+| --- | --- | --- | --- |
+| **v2.0.0 · 极简版**（当前） | 白底黑字、无动效、可切深色 | 360 条梗，10 类，设置面板 + JSON 导入导出 | [Release v2.0.0](https://github.com/Cimshy/regeng-xiaochuang/releases/tag/v2.0.0) · [在线版](https://4mmjhrmx836fk.doubao.link/app/app_17k8e31m9gj) |
+| v1.0.0 · 霓虹版（存档） | 黑底霓虹、故障切换、3D 悬停 | 394 条梗，4 个入口，含 7 篇成人向短篇故事与抖音热榜快照 | [Release v1.0.0](https://github.com/Cimshy/regeng-xiaochuang/releases/tag/v1.0.0) · [在线版](https://4mmjhrmx836fk.doubao.link/app/app_17kczp5gsa4) · 源码 `versions/热梗小窗-v1-霓虹版.html` |
+
+两版互不影响：v1 的 exe 内嵌的是霓虹版页面，v2 的 exe 内嵌的是极简版页面。
 
 ## 内容
 
@@ -42,10 +53,11 @@
 ## 文件
 
 ```
-热梗小窗.html        单文件页面，双击就能看
-build/app.py         pywebview 桌面壳（无边框 + 拖动 + 缩放 + 剪贴板 + 高 DPI）
-build/make_icon.py   生成图标
-docs/                截图
+热梗小窗.html                     v2 极简版页面，双击就能看
+versions/热梗小窗-v1-霓虹版.html   v1 存档版本，同样可以直接打开
+build/app.py                      pywebview 桌面壳（无边框 + 拖动 + 缩放 + 剪贴板 + 高 DPI）
+build/make_icon.py                生成图标
+docs/                             截图
 ```
 
 ## 自行打包（可选）
