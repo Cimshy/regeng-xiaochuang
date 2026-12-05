@@ -48,6 +48,20 @@
   }
   .bar .name{font-size:12.5px;letter-spacing:.08em;color:var(--muted);white-space:nowrap;}
   .bar .spacer{flex:1 1 auto;}
+  /* 顶栏标签 */
+  .tabs{display:flex;align-items:center;gap:2px;margin-left:8px;}
+  .tab{
+    border:none;background:none;cursor:pointer;
+    padding:4px 9px;border-radius:5px;
+    font-size:12.5px;letter-spacing:.02em;color:var(--muted);
+    position:relative;transition:color .12s,background .12s;
+  }
+  .tab:hover{color:var(--text);background:var(--btnHover);}
+  .tab.on{color:var(--text);font-weight:600;}
+  .tab.on::after{
+    content:"";position:absolute;left:9px;right:9px;bottom:0;
+    height:1.5px;background:var(--text);
+  }
   .icon{
     width:26px;height:26px;display:grid;place-items:center;
     border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;
@@ -218,6 +232,12 @@
 <body>
   <header class="bar">
     <span class="name">热梗</span>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="内容">
+      <button class="tab on" data-f="all" role="tab" aria-selected="true">全部</button>
+      <button class="tab" data-f="meme" role="tab" aria-selected="false">热梗</button>
+      <button class="tab" data-f="adult" role="tab" aria-selected="false">成人区</button>
+      <button class="tab" data-f="mine" role="tab" aria-selected="false">我的梗</button>
+    </nav>
     <span class="spacer"></span>
     <button class="icon" id="btnSettings" title="设置" aria-label="设置">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.7 1.7 0 008.9 19a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1A1.7 1.7 0 005 8.9a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9.5a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
@@ -685,6 +705,7 @@ const quoteEl = $("quote"), descEl = $("desc"), idxEl = $("idx"),
 
 let pref = {auto: 0, theme: "light", adult: true};
 let custom = [];
+let filter = "all";
 let pool = [];
 let pos = 0;
 let hist = [];
@@ -721,8 +742,12 @@ function allItems(){
   const mine = custom.map(x => ({t: x.t, d: x.d || "", c: x.c || "流行", id: x.id}));
   return DATA.concat(mine);
 }
-function poolFor(){
-  return allItems().filter(x => pref.adult || x.c !== "成人");
+function poolFor(f){
+  const base = allItems().filter(x => pref.adult || x.c !== "成人");
+  if (f === "adult") return base.filter(x => x.c === "成人");
+  if (f === "mine") return base.filter(x => x.id);
+  if (f === "meme") return base.filter(x => x.c !== "成人");
+  return base;
 }
 
 /* ================= 渲染 ================= */
@@ -749,9 +774,14 @@ function renderQuote(text){
 
 function paint(item){
   if (!item){
-    quoteEl.textContent = "还没有内容";
+    quoteEl.textContent =
+      filter === "adult" && !pref.adult ? "成人内容已关闭" :
+      filter === "mine" ? "还没有自己加的梗" : "这里还没有内容";
     quoteEl.style.fontSize = "20px";
-    descEl.textContent = "去设置里加一条自己的。";
+    descEl.textContent =
+      filter === "adult" && !pref.adult ? "去设置里打开「显示成人内容」。" :
+      filter === "mine" ? "去设置里加一条，会出现在这里和全部里。" :
+      "换个标签看看。";
     descEl.classList.remove("empty");
     idxEl.textContent = "000 / 000";
     return;
@@ -782,9 +812,30 @@ function prev(){
   resetAuto();
 }
 
-/* ================= 池子（无分类，一条总流） ================= */
+/* ================= 顶栏标签 ================= */
+const tabsEl = $("tabs");
+function setFilter(f){
+  filter = f;
+  [...tabsEl.children].forEach(b => {
+    const on = b.dataset.f === f;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  pool = poolFor(f);
+  hist = [];
+  pos = 0;
+  if (!pool.length){ paint(null); resetAuto(); return; }
+  paint(pool[0]);
+  resetAuto();
+}
+tabsEl.addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (b) setFilter(b.dataset.f);
+});
+
+/* ================= 池子 ================= */
 function rebuildPool(){
-  pool = poolFor();
+  pool = poolFor(filter);
   hist = [];
   if (!pool.length){ paint(null); resetAuto(); return; }
   if (pos >= pool.length) pos = 0;
@@ -979,8 +1030,8 @@ $("addSave").onclick = () => {
   $("addT").value = "";
   $("addD").value = "";
   renderMine();
-  pool = poolFor();
-  hist = [];
+  // 新加的梗切到「我的梗」，立刻能看到
+  setFilter("mine");
   const k = pool.findIndex(x => x.id === item.id);
   if (k >= 0){ pos = k; paint(pool[pos]); resetAuto(); }
   toast("已添加");
@@ -1131,7 +1182,7 @@ function boot(){
   $("autoSel").value = String(pref.auto);
   $("themeSel").value = pref.theme;
   $("adultChk").checked = pref.adult;
-  pool = poolFor();
+  pool = poolFor(filter);
   pos = 0;
   if (pool.length) paint(pool[0]);
   else paint(null);
