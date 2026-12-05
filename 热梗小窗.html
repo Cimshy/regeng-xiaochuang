@@ -23,6 +23,9 @@
     --edge4:#dcd3ef;
     --tagBg:#f0f0ed;
     --tagFg:#111214;
+    --dot:#7dc70b;
+    --pillBg:linear-gradient(100deg,#c6ff3d,#93e9ff);
+    --pillFg:#0a0a0a;
   }
   html[data-theme="dark"]{
     --bg:#16171a;
@@ -42,6 +45,9 @@
     --edge4:#f0abfc;
     --tagBg:#2b2e33;
     --tagFg:#f1f2f4;
+    --dot:#c6ff3d;
+    --pillBg:linear-gradient(100deg,#c6ff3d,#93e9ff);
+    --pillFg:#0a0a0a;
   }
   @property --ang{
     syntax:"<angle>";
@@ -63,22 +69,31 @@
     flex:0 0 auto;display:flex;align-items:center;gap:10px;
     padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);
   }
-  .bar .name{font-size:12.5px;letter-spacing:.08em;color:var(--muted);white-space:nowrap;}
   .bar .spacer{flex:1 1 auto;}
-  /* 顶栏标签 */
-  .tabs{display:flex;align-items:center;gap:2px;margin-left:8px;}
+  /* 品牌（沿用第一版结构：闪烁圆点 + 主字 + 英文副标） */
+  .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .brand .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--dot);
+    animation:blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  .brand b{font-size:12.5px;letter-spacing:.15em;font-weight:800;color:var(--text);white-space:nowrap;}
+  .brand b i{font-style:normal;color:var(--dot);}
+  .brand .sub{font-size:9.5px;letter-spacing:.2em;color:var(--muted);white-space:nowrap;}
+  /* 顶栏标签：第一版的胶囊形 */
+  .tabs{
+    display:flex;align-items:center;gap:4px;margin-left:10px;
+    flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
   .tab{
-    border:none;background:none;cursor:pointer;
-    padding:4px 9px;border-radius:5px;
-    font-size:12.5px;letter-spacing:.02em;color:var(--muted);
-    position:relative;transition:color .12s,background .12s;
+    border:1px solid transparent;background:none;cursor:pointer;
+    padding:5px 11px;border-radius:999px;
+    font-size:12px;letter-spacing:.02em;color:var(--muted);white-space:nowrap;flex:0 0 auto;
+    transition:color .18s,background .18s,border-color .18s;
   }
   .tab:hover{color:var(--text);background:var(--btnHover);}
-  .tab.on{color:var(--text);font-weight:600;}
-  .tab.on::after{
-    content:"";position:absolute;left:9px;right:9px;bottom:0;
-    height:1.5px;background:var(--text);
-  }
+  .tab.on{color:var(--pillFg);font-weight:600;background:var(--pillBg);}
   .icon{
     width:26px;height:26px;display:grid;place-items:center;
     border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;
@@ -265,9 +280,16 @@
     .foot .acts{margin-left:0;width:100%;justify-content:space-between;}
     .btn{flex:1 1 auto;text-align:center;padding:0 8px;}
   }
+  @media (max-width: 560px){
+    .brand .sub{display:none;}
+    .tab{font-size:11.5px;padding:4px 9px;}
+    .tabs{gap:2px;margin-left:6px;}
+  }
   @media (max-width: 440px){
-    .bar .name{display:none;}
     .foot .meta{display:none;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .brand .dot{animation:none;}
   }
   @media (max-height: 460px){
     .stage{padding:16px 40px;}
@@ -278,7 +300,11 @@
 </head>
 <body>
   <header class="bar">
-    <span class="name">热梗</span>
+    <div class="brand">
+      <span class="dot"></span>
+      <b>烂梗<i>·</i>终端</b>
+      <span class="sub">MEME / TERMINAL</span>
+    </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="内容">
       <button class="tab on" data-f="all" role="tab" aria-selected="true">全部</button>
       <button class="tab" data-f="meme" role="tab" aria-selected="false">热梗</button>
