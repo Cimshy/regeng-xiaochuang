@@ -130,7 +130,7 @@
     -webkit-user-select:none;user-select:none;
   }
   .stageInner{
-    position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;
+    position:relative;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-width:0;
     transition:opacity .1s;
   }
   /* 四角标记，让空白有落点 */
@@ -159,7 +159,7 @@
     position:relative;border:1px solid transparent;border-radius:14px;
     padding:26px 30px 28px;
     display:flex;flex-direction:column;
-    min-height:clamp(270px, 56vh, 400px);
+    min-height:0;
     background:
       linear-gradient(var(--panel), var(--panel)) padding-box,
       conic-gradient(from var(--ang),
@@ -182,7 +182,7 @@
 
   .cardTop{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-    margin-bottom:auto;
+    margin-bottom:16px;
   }
   .tag{
     font-size:11px;line-height:1;padding:5px 8px;border-radius:4px;
@@ -193,9 +193,8 @@
 
   .quote{
     font-size:clamp(24px, 4.2vw, 52px);line-height:1.45;font-weight:600;letter-spacing:.01em;
-    word-break:break-word;margin-top:auto;margin-bottom:0;
+    word-break:break-word;margin:0;
   }
-  .card:has(.desc.empty) .quote{margin-bottom:auto;}
   }
   .quote strong{
     font-weight:800;
@@ -209,7 +208,7 @@
   }
   .quote.long2 strong{text-decoration:none;}
   .desc{
-    margin-top:18px;margin-bottom:auto;
+    margin-top:14px;margin-bottom:0;
     font-size:clamp(12.5px, 1.35vw, 15.5px);line-height:1.9;color:var(--muted);
     max-width:760px;
   }
