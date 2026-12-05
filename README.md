@@ -85,6 +85,7 @@ python -m PyInstaller --noconfirm --onefile --windowed --name "热梗小窗-v1" 
 - 字号随窗口宽度和句子长度自适应，长句自动降低高亮强度，避免整行都是下划线。
 - 复制优先走桌面壳的 Win32 剪贴板，其次 `navigator.clipboard`，最后退化到隐藏 textarea。
 - 轮播用 `setInterval` 250ms 轮询 + `performance.now()` 差值，单帧封顶 1 秒，切后台回来不会连跳。刻意不用 `requestAnimationFrame`，空闲时几乎不占 CPU。
+- 桌面壳是**单实例**的：重复双击不会叠加窗口，只会把已在运行的那扇窗叫到前面；WebView2 用独立数据目录（`%LOCALAPPDATA%\RegengXiaochuang\WebView2`），避免和别的程序抢锁导致卡死。
 
 ## 许可
 
