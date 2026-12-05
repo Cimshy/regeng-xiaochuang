@@ -1191,17 +1191,27 @@ function prev(){
   resetTimer();
 }
 
-/* 计时 */
+/* 计时：按真实时间差累计，高刷新率屏幕也是准的 12 秒 */
+let lastTs = 0;
 function resetTimer(){
   elapsed = 0;
+  lastTs = 0;
   progEl.style.width = "0%";
 }
 function tick(ts){
   if (!paused){
-    elapsed += 16;
+    if (!lastTs) lastTs = ts;
+    let dt = ts - lastTs;
+    lastTs = ts;
+    // 切到后台再回来会有一个巨大的间隔，夹住，别一口气跳好几条
+    if (!(dt > 0)) dt = 0;
+    if (dt > 250) dt = 250;
+    elapsed += dt;
     const pct = Math.min(100, elapsed / AUTO * 100);
     progEl.style.width = pct.toFixed(2) + "%";
     if (elapsed >= AUTO) next(false);
+  } else {
+    lastTs = ts;
   }
   requestAnimationFrame(tick);
 }
