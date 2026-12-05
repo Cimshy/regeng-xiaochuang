@@ -218,7 +218,6 @@
 <body>
   <header class="bar">
     <span class="name">热梗</span>
-    <select class="sel" id="catSel" aria-label="分类"></select>
     <span class="spacer"></span>
     <button class="icon" id="btnSettings" title="设置" aria-label="设置">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.7 1.7 0 008.9 19a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1A1.7 1.7 0 005 8.9a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9.5a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
@@ -674,20 +673,18 @@ const DATA = [
   {"t": "<三十岁以后，朋友是按季度结算的>。", "d": "不是感情淡了，是大家的时间都被切成了碎片，凑不齐一顿饭。", "c": "成人"}
 ];
 
-const CATS = ["全部", "流行", "打工", "生活", "抽象", "游戏", "动漫", "影视", "谐音", "历史", "成人"];
-const MINE = "我加的";
+const CATS = ["流行", "打工", "生活", "抽象", "游戏", "动漫", "影视", "谐音", "历史", "成人"];
 const MINE_KEY = "rg_memes_v2";
 const PREF_KEY = "rg_prefs_v2";
 
 /* ================= 状态 ================= */
 const $ = id => document.getElementById(id);
 const quoteEl = $("quote"), descEl = $("desc"), idxEl = $("idx"),
-      catSel = $("catSel"), stageEl = $("stage"),
+      stageEl = $("stage"),
       progEl = $("prog"), progBar = $("progBar");
 
 let pref = {auto: 0, theme: "light", adult: true};
 let custom = [];
-let cat = "全部";
 let pool = [];
 let pos = 0;
 let hist = [];
@@ -724,11 +721,8 @@ function allItems(){
   const mine = custom.map(x => ({t: x.t, d: x.d || "", c: x.c || "流行", id: x.id}));
   return DATA.concat(mine);
 }
-function poolFor(c){
-  const base = allItems().filter(x => pref.adult || x.c !== "成人");
-  if (c === MINE) return base.filter(x => x.id);
-  if (c === "全部") return base;
-  return base.filter(x => x.c === c);
+function poolFor(){
+  return allItems().filter(x => pref.adult || x.c !== "成人");
 }
 
 /* ================= 渲染 ================= */
@@ -755,9 +749,9 @@ function renderQuote(text){
 
 function paint(item){
   if (!item){
-    quoteEl.textContent = "这个分类还没有内容";
+    quoteEl.textContent = "还没有内容";
     quoteEl.style.fontSize = "20px";
-    descEl.textContent = cat === MINE ? "去设置里加一条自己的。" : "换个分类看看。";
+    descEl.textContent = "去设置里加一条自己的。";
     descEl.classList.remove("empty");
     idxEl.textContent = "000 / 000";
     return;
@@ -788,34 +782,15 @@ function prev(){
   resetAuto();
 }
 
-/* ================= 分类 ================= */
-function fillCats(){
-  catSel.textContent = "";
-  CATS.forEach(c => {
-    if (c === "成人" && !pref.adult) return;
-    const o = document.createElement("option");
-    o.value = c; o.textContent = c;
-    catSel.appendChild(o);
-  });
-  const o = document.createElement("option");
-  o.value = MINE; o.textContent = MINE;
-  catSel.appendChild(o);
-  if ([...catSel.options].some(x => x.value === cat)) catSel.value = cat;
-  else { cat = "全部"; catSel.value = "全部"; }
-}
-
-function setCat(c){
-  cat = c;
-  if ([...catSel.options].some(x => x.value === c)) catSel.value = c;
-  pool = poolFor(c);
+/* ================= 池子（无分类，一条总流） ================= */
+function rebuildPool(){
+  pool = poolFor();
   hist = [];
-  pos = 0;
   if (!pool.length){ paint(null); resetAuto(); return; }
-  paint(pool[0]);
+  if (pos >= pool.length) pos = 0;
+  paint(pool[pos]);
   resetAuto();
 }
-
-catSel.onchange = () => setCat(catSel.value);
 
 /* ================= 自动切换（真实时间戳） ================= */
 let timerId = null, remain = 0, lastTick = 0;
@@ -928,8 +903,7 @@ $("themeSel").onchange = e => {
 $("adultChk").onchange = e => {
   pref.adult = e.target.checked;
   savePref();
-  fillCats();
-  setCat(cat);
+  rebuildPool();
 };
 
 /* 添加分类下拉 */
@@ -978,8 +952,7 @@ function renderMine(){
       custom = custom.filter(x => x.id !== m.id);
       saveMine();
       renderMine();
-      fillCats();
-      setCat(cat);
+      rebuildPool();
       toast("已删除");
     };
     row.appendChild(t); row.appendChild(c); row.appendChild(del);
@@ -1006,9 +979,8 @@ $("addSave").onclick = () => {
   $("addT").value = "";
   $("addD").value = "";
   renderMine();
-  fillCats();
-  catSel.value = MINE;
-  setCat(MINE);
+  pool = poolFor();
+  hist = [];
   const k = pool.findIndex(x => x.id === item.id);
   if (k >= 0){ pos = k; paint(pool[pos]); resetAuto(); }
   toast("已添加");
@@ -1065,8 +1037,7 @@ $("fileIn").onchange = e => {
     if (added){
       saveMine();
       renderMine();
-      fillCats();
-      setCat(cat);
+      rebuildPool();
     }
     toast("导入 " + added + " 条" + (skipped ? "，跳过重复 " + skipped + " 条" : ""));
   };
@@ -1156,12 +1127,11 @@ window.addEventListener("resize", () => {
 function boot(){
   loadPref();
   loadMine();
-  fillCats();
   fillAddCats();
   $("autoSel").value = String(pref.auto);
   $("themeSel").value = pref.theme;
   $("adultChk").checked = pref.adult;
-  pool = poolFor("全部");
+  pool = poolFor();
   pos = 0;
   if (pool.length) paint(pool[0]);
   else paint(null);
