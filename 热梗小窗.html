@@ -24,6 +24,9 @@
     --tagBg:#f0f0ed;
     --tagFg:#111214;
     --dot:#7dc70b;
+    --dots:#e7e7e1;
+    --corner:#dedcd5;
+    --qm:#f1f1ec;
     --pillBg:linear-gradient(100deg,#c6ff3d,#93e9ff);
     --pillFg:#0a0a0a;
   }
@@ -46,6 +49,9 @@
     --tagBg:#2b2e33;
     --tagFg:#f1f2f4;
     --dot:#c6ff3d;
+    --dots:#202227;
+    --corner:#33363c;
+    --qm:#232529;
     --pillBg:linear-gradient(100deg,#c6ff3d,#93e9ff);
     --pillFg:#0a0a0a;
   }
@@ -113,13 +119,27 @@
   /* 主区域 */
   .stage{
     flex:1 1 auto;position:relative;display:flex;flex-direction:column;justify-content:center;
-    padding:32px 56px;min-height:0;cursor:pointer;
+    padding:26px 56px;min-height:0;cursor:pointer;
+    background-image:radial-gradient(var(--dots) 1px, transparent 1px);
+    background-size:18px 18px;background-position:center;
     -webkit-user-select:none;user-select:none;
   }
   .stageInner{
-    display:flex;flex-direction:column;justify-content:center;min-width:0;
+    position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;
     transition:opacity .1s;
   }
+  /* 四角标记，让空白有落点 */
+  .stageFoot{
+    position:absolute;left:0;right:0;bottom:14px;
+    display:flex;align-items:center;justify-content:center;gap:0;
+    font-size:10.5px;letter-spacing:.06em;color:var(--faint);pointer-events:none;
+  }
+  .stageFoot span{display:inline-flex;align-items:center;gap:6px;padding:0 12px;position:relative;}
+  .stageFoot span + span::before{
+    content:"";position:absolute;left:0;top:50%;width:1px;height:9px;
+    background:var(--line2);transform:translateY(-50%);
+  }
+  .stageFoot b{font-weight:600;color:var(--muted);font-size:10px;letter-spacing:.06em;}
   .stageHint{
     position:absolute;right:24px;bottom:12px;
     font-size:11px;letter-spacing:.03em;color:var(--faint);
@@ -133,20 +153,31 @@
   .card{
     position:relative;border:1px solid transparent;border-radius:14px;
     padding:26px 30px 28px;
+    display:flex;flex-direction:column;
+    min-height:clamp(270px, 56vh, 400px);
     background:
       linear-gradient(var(--panel), var(--panel)) padding-box,
       conic-gradient(from var(--ang),
         var(--edge1), var(--edge2), var(--edge3), var(--edge4), var(--edge1)) border-box;
     animation: edgeSpin 9s linear infinite;
   }
+  /* 卡片外一圈淡虚线取景框，填住四周空白 */
+  .card::after{
+    content:"";position:absolute;inset:-11px;
+    border:1px dashed var(--corner);border-radius:20px;
+    pointer-events:none;
+  }
   @keyframes edgeSpin{ to{ --ang:360deg; } }
+  @media (max-height: 520px){
+    .card{min-height:0;}
+  }
   @media (prefers-reduced-motion: reduce){
     .card{animation:none;}
   }
 
   .cardTop{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-    margin-bottom:20px;
+    margin-bottom:auto;
   }
   .tag{
     font-size:11px;line-height:1;padding:5px 8px;border-radius:4px;
@@ -157,7 +188,9 @@
 
   .quote{
     font-size:clamp(24px, 4.2vw, 52px);line-height:1.45;font-weight:600;letter-spacing:.01em;
-    word-break:break-word;
+    word-break:break-word;margin-top:auto;margin-bottom:0;
+  }
+  .card:has(.desc.empty) .quote{margin-bottom:auto;}
   }
   .quote strong{
     font-weight:800;
@@ -171,7 +204,8 @@
   }
   .quote.long2 strong{text-decoration:none;}
   .desc{
-    margin-top:18px;font-size:clamp(12.5px, 1.35vw, 15.5px);line-height:1.9;color:var(--muted);
+    margin-top:18px;margin-bottom:auto;
+    font-size:clamp(12.5px, 1.35vw, 15.5px);line-height:1.9;color:var(--muted);
     max-width:760px;
   }
   .desc.empty{display:none;}
@@ -283,6 +317,7 @@
     .brand .sub{display:none;}
     .tab{font-size:11.5px;padding:4px 9px;}
     .tabs{gap:2px;margin-left:6px;}
+    .stageFoot span:nth-child(n+4){display:none;}
   }
   @media (max-width: 440px){
     .foot .meta{display:none;}
@@ -334,6 +369,13 @@
       </article>
     </div>
     <span class="stageHint" id="stageHint">点一下，换一条</span>
+    <div class="stageFoot" aria-hidden="true">
+      <span><b>← →</b>切换</span>
+      <span><b>R</b>随机</span>
+      <span><b>C</b>复制</span>
+      <span>双击复制</span>
+      <span><b>Esc</b>收起</span>
+    </div>
   </main>
 
   <footer class="foot">
