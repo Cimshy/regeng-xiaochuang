@@ -66,9 +66,22 @@
 
   /* 主区域 */
   .stage{
-    flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
-    padding:32px 56px;min-height:0;
+    flex:1 1 auto;position:relative;display:flex;flex-direction:column;justify-content:center;
+    padding:32px 56px;min-height:0;cursor:pointer;
+    -webkit-user-select:none;user-select:none;
   }
+  .stageInner{
+    display:flex;flex-direction:column;justify-content:center;min-width:0;
+    transition:opacity .1s;
+  }
+  .stageHint{
+    position:absolute;right:24px;bottom:12px;
+    font-size:11px;letter-spacing:.03em;color:var(--faint);
+    opacity:0;transition:opacity .16s;pointer-events:none;
+  }
+  .stage:hover .stageHint{opacity:1;}
+  .stage.showhint .stageHint{opacity:1;}
+  .stage:active .stageInner{opacity:.55;}
   .quote{
     font-size:clamp(26px, 4.9vw, 60px);line-height:1.45;font-weight:600;letter-spacing:.01em;
     word-break:break-word;
@@ -218,9 +231,12 @@
     </button>
   </header>
 
-  <main class="stage" id="stage">
-    <p class="quote" id="quote"></p>
-    <p class="desc" id="desc"></p>
+  <main class="stage" id="stage" title="点一下换一条，双击复制">
+    <div class="stageInner">
+      <p class="quote" id="quote"></p>
+      <p class="desc" id="desc"></p>
+    </div>
+    <span class="stageHint" id="stageHint">点一下，换一条</span>
   </main>
 
   <footer class="foot">
@@ -1113,12 +1129,20 @@ document.addEventListener("keydown", e => {
   else if (k === "c"){ e.preventDefault(); copyCurrent(); }
 });
 
-/* 双击复制 */
-let clickT = 0;
+/* 单击换一条（随机），双击则复制 —— 用延时区分两者 */
+let tapTimer = null;
 stageEl.addEventListener("click", e => {
-  const now = performance.now();
-  if (now - clickT < 320) copyCurrent();
-  clickT = now;
+  if (e.target.closest && e.target.closest("button,a,select,input")) return;
+  if (tapTimer){          // 第二次点击：双击
+    clearTimeout(tapTimer);
+    tapTimer = null;
+    copyCurrent();
+    return;
+  }
+  tapTimer = setTimeout(() => {
+    tapTimer = null;
+    next(true);
+  }, 220);
 });
 
 /* 尺寸变化时重排字号 */
@@ -1142,6 +1166,9 @@ function boot(){
   if (pool.length) paint(pool[0]);
   else paint(null);
   resetAuto();
+  // 开场把「点一下换一条」露出来两秒，之后交给悬停
+  stageEl.classList.add("showhint");
+  setTimeout(() => stageEl.classList.remove("showhint"), 2200);
 }
 boot();
 </script>
