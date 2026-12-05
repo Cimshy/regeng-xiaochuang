@@ -27,8 +27,9 @@
     --dots:#e7e7e1;
     --corner:#dedcd5;
     --qm:#f1f1ec;
-    --pillBg:linear-gradient(100deg,#c6ff3d,#93e9ff);
-    --pillFg:#0a0a0a;
+    --pillBg:#ece7f8;
+    --pillFg:#24222c;
+    --pillLine:#ddd3f2;
   }
   html[data-theme="dark"]{
     --bg:#16171a;
@@ -52,8 +53,9 @@
     --dots:#202227;
     --corner:#33363c;
     --qm:#232529;
-    --pillBg:linear-gradient(100deg,#c6ff3d,#93e9ff);
-    --pillFg:#0a0a0a;
+    --pillBg:#2c2740;
+    --pillFg:#ece7f8;
+    --pillLine:#413a5c;
   }
   @property --ang{
     syntax:"<angle>";
@@ -99,7 +101,10 @@
     transition:color .18s,background .18s,border-color .18s;
   }
   .tab:hover{color:var(--text);background:var(--btnHover);}
-  .tab.on{color:var(--pillFg);font-weight:600;background:var(--pillBg);}
+  .tab.on{
+    color:var(--pillFg);font-weight:600;
+    background:var(--pillBg);border-color:var(--pillLine);
+  }
   .icon{
     width:26px;height:26px;display:grid;place-items:center;
     border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;
