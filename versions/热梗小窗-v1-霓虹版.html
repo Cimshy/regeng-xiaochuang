@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>热梗小窗 · 成人区</title>
+<style>
+  :root{
+    --bg:#05050a;
+    --ink:#f4f4f8;
+    --dim:#7c8194;
+    --neon1:#ff2e88;
+    --neon2:#8b5cf6;
+    --neon3:#22d3ee;
+    --lime:#c6ff3d;
+    --line:rgba(255,255,255,.09);
+    --font: "PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    overflow:hidden;
+    -webkit-user-select:none;user-select:none;
+    cursor:default;
+  }
+
+  /* ===== 背景层 ===== */
+  .bg{position:fixed;inset:0;overflow:hidden;z-index:0;}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.7;will-change:transform;}
+  .blob.a{width:46vw;height:46vw;left:-10vw;top:-16vw;background:radial-gradient(circle,#ff2e88 0%,rgba(255,46,136,0) 68%);animation:float1 18s ease-in-out infinite;}
+  .blob.b{width:52vw;height:52vw;right:-14vw;bottom:-22vw;background:radial-gradient(circle,#7c3aed 0%,rgba(124,58,237,0) 68%);animation:float2 24s ease-in-out infinite;}
+  .blob.c{width:30vw;height:30vw;left:38%;top:44%;background:radial-gradient(circle,#0ea5e9 0%,rgba(14,165,233,0) 70%);opacity:.35;animation:float3 21s ease-in-out infinite;}
+  @keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4vw,5vh) scale(1.12)}}
+  @keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-5vw,-4vh) scale(1.08)}}
+  @keyframes float3{0%,100%{transform:translate(0,0)}50%{transform:translate(-6vw,6vh)}}
+
+  .grid{
+    position:absolute;inset:-20%;
+    background-image:linear-gradient(rgba(255,255,255,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.085) 1px,transparent 1px);
+    background-size:52px 52px;
+    transform:perspective(600px) rotateX(58deg) translateY(18%);
+    transform-origin:center bottom;
+    mask-image:radial-gradient(ellipse at 50% 68%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 68%,#000 0%,transparent 72%);
+    animation:gridrun 12s linear infinite;
+    opacity:.75;
+  }
+  @keyframes gridrun{from{background-position:0 0}to{background-position:0 52px}}
+
+  .scan{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.028) 0 1px,transparent 1px 3px);pointer-events:none;mix-blend-mode:overlay;}
+  .vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(0,0,0,.72) 100%);pointer-events:none;}
+  .noise{
+    position:absolute;inset:0;opacity:.05;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.7'/></svg>");
+  }
+
+  /* ===== 外壳 ===== */
+  .app{
+    position:relative;z-index:2;height:100%;
+    display:flex;flex-direction:column;
+    padding:0 0 0 0;
+  }
+
+  /* 顶栏 */
+  .bar{
+    height:52px;flex:0 0 52px;
+    display:flex;align-items:center;gap:14px;
+    padding:0 16px 0 20px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(10,10,16,.82),rgba(10,10,16,.28));
+    backdrop-filter:blur(10px);
+  }
+  .brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:blink 1.4s infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .brand b{font-size:12.5px;letter-spacing:.16em;font-weight:800;}
+  .brand b i{font-style:normal;color:var(--neon1);}
+  .brand span{font-size:10px;color:var(--dim);letter-spacing:.22em;}
+
+  .tabs{
+    display:flex;gap:4px;flex:1 1 auto;
+    justify-content:center;justify-content:safe center;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;
+    padding:2px 10px;
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    font-size:10.5px;letter-spacing:.02em;color:var(--dim);
+    padding:6px 8px;border-radius:999px;border:1px solid transparent;
+    cursor:pointer;white-space:nowrap;transition:.22s;flex:0 0 auto;
+  }
+  .tab:hover{color:#fff;background:rgba(255,255,255,.06);}
+  .tab.on{
+    color:#0a0a0a;font-weight:800;
+    background:linear-gradient(100deg,var(--lime),var(--neon3));
+    box-shadow:0 0 18px rgba(198,255,61,.28);
+  }
+
+  .tools{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+  .ico{
+    width:28px;height:28px;display:grid;place-items:center;border-radius:8px;
+    color:#cfd3df;cursor:pointer;transition:.18s;border:1px solid transparent;
+  }
+  .ico:hover{background:rgba(255,255,255,.09);color:#fff;border-color:var(--line);}
+  .ico svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;}
+  .ico.close:hover{background:#ff2e88;color:#fff;border-color:#ff2e88;}
+
+  /* 舞台 */
+  .stage{
+    flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;
+    padding:0 64px;
+  }
+  .side{
+    position:absolute;left:18px;top:50%;transform:translateY(-50%) rotate(180deg);
+    writing-mode:vertical-rl;font-size:9.5px;letter-spacing:.44em;color:rgba(255,255,255,.2);
+    pointer-events:none;
+  }
+  .meter{
+    position:absolute;right:18px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;
+  }
+  .meter .n{font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.28);}
+  .meter .bars{display:flex;flex-direction:column-reverse;gap:3px;}
+  .meter .bars i{display:block;width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);}
+  .meter .bars i.on{background:linear-gradient(90deg,var(--neon1),var(--neon2));box-shadow:0 0 8px rgba(255,46,136,.6);}
+
+  .card{
+    position:relative;width:100%;max-width:880px;
+    padding:36px 42px 32px;
+    border-radius:22px;
+    background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 42%,rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.14);
+    backdrop-filter:blur(16px) saturate(130%);
+    overflow:hidden;
+    transform-style:preserve-3d;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;
+    will-change:transform;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:22px;padding:1px;
+    background:conic-gradient(from var(--ang,0deg),var(--neon1),var(--neon2),var(--neon3),var(--lime),var(--neon1));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:.55;
+    animation:spin 9s linear infinite;
+  }
+  @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg;}
+  @keyframes spin{to{--ang:360deg}}
+  /* 兜底：不支持 @property 时给一条静态霓虹边 */
+  @supports not (background: conic-gradient(from var(--ang),#000,#fff)){
+    .card::before{background:linear-gradient(120deg,var(--neon1),var(--neon2),var(--neon3));}
+  }
+  .card::after{
+    content:"";position:absolute;left:0;right:0;top:-40%;height:40%;
+    background:linear-gradient(180deg,transparent,rgba(255,255,255,.07),transparent);
+    animation:sweep 6.5s ease-in-out infinite;pointer-events:none;
+  }
+  @keyframes sweep{0%{top:-45%}55%,100%{top:115%}}
+
+  .sheen{
+    position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:0;
+    background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.13),transparent 62%);
+    opacity:0;transition:opacity .35s;
+  }
+  .card:hover .sheen{opacity:1;}
+  .meta,.quoteWrap{position:relative;z-index:1;}
+  .desc{position:relative;z-index:1;}
+
+  .meta{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .tag{
+    font-size:10px;letter-spacing:.14em;font-weight:800;
+    padding:4px 9px;border-radius:5px;
+    color:#0a0a0a;background:var(--lime);
+  }
+  .tag.b{background:var(--neon3);}
+  .tag.c{background:var(--neon1);color:#fff;}
+  .tag.d{background:#8b5cf6;color:#fff;}
+  .tag.e{background:#ff9f1c;color:#0a0a0a;}
+  .tag.f{background:#64748b;color:#fff;}
+  .tag.g{background:#fe2c55;color:#fff;}
+  .tag.h{background:#00e0a4;color:#04231a;}
+  .tag.i{background:#ff6b35;color:#1a0a04;}
+  .tag.j{background:#ff8ad8;color:#2a0a1e;}
+  .tag.k{background:#c6ff3d;color:#141a04;}
+  .tag.l{background:#3fa9f5;color:#04131f;}
+  .tag.m{background:#c9a227;color:#1a1403;}
+  .tag.n{background:#e6e9ef;color:#0a0a0a;}
+  .tag.o{background:#b388ff;color:#150a24;}
+  .tm{
+    font-size:10px;letter-spacing:.1em;color:#8b90a3;
+    padding:5px 7px;border-radius:5px;
+    border:1px solid rgba(254,44,85,.35);background:rgba(254,44,85,.1);
+  }
+  .lv{font-size:10px;letter-spacing:.16em;color:var(--dim);}
+  .lv b{color:var(--neon1);}
+  .idx{margin-left:auto;font-size:10.5px;letter-spacing:.18em;color:rgba(255,255,255,.3);font-variant-numeric:tabular-nums;}
+
+  .quoteWrap{position:relative;}
+  .quote{
+    position:relative;
+    font-size:40px;line-height:1.32;font-weight:900;letter-spacing:-.01em;
+    background:linear-gradient(96deg,#ffffff 0%,#ffffff 42%,#c9b8ff 62%,#ff9dc7 84%,#8ef3ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 46px rgba(139,92,246,.28);
+    word-break:break-word;
+  }
+  .quote .hl{
+    background:linear-gradient(96deg,var(--lime),var(--neon3));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .desc{
+    margin-top:20px;font-size:13.5px;line-height:1.85;color:#9aa0b4;
+    letter-spacing:.01em;max-width:96%;
+    border-left:2px solid rgba(255,46,136,.55);padding-left:13px;
+  }
+  .desc em{font-style:normal;color:#e7e9f2;}
+
+  /* 故障切换 */
+  .stage.glitch .quote{animation:gq .42s steps(2,end) both;}
+  .stage.glitch .desc{animation:gd .42s ease both;}
+  @keyframes gq{
+    0%{transform:translate(0);filter:none;opacity:1}
+    18%{transform:translate(-7px,2px);filter:blur(1.2px) hue-rotate(25deg);clip-path:inset(12% 0 42% 0)}
+    34%{transform:translate(6px,-3px);clip-path:inset(56% 0 8% 0);filter:blur(.6px)}
+    52%{transform:translate(-3px,1px);clip-path:inset(28% 0 22% 0)}
+    70%{transform:translate(2px,0);clip-path:inset(0 0 0 0);filter:blur(0)}
+    100%{transform:translate(0);opacity:1}
+  }
+  @keyframes gd{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+
+  /* 底栏 */
+  .foot{
+    flex:0 0 auto;padding:0 20px 16px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .prog{flex:1 1 auto;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+  .prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));box-shadow:0 0 10px rgba(255,46,136,.7);transition:width .12s linear;}
+  .hint{font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.28);white-space:nowrap;}
+  .hint kbd{
+    font-family:var(--font);font-size:9.5px;letter-spacing:.1em;
+    border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:2px 5px;color:#b9bed0;
+  }
+  .nav{display:flex;gap:8px;}
+  .btn{
+    height:30px;padding:0 13px;display:flex;align-items:center;gap:6px;
+    font-size:11px;letter-spacing:.08em;color:#dfe2ee;
+    border:1px solid rgba(255,255,255,.14);border-radius:8px;
+    background:rgba(255,255,255,.045);cursor:pointer;transition:.18s;
+  }
+  .btn:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28);}
+  .btn.main{background:linear-gradient(100deg,var(--lime),var(--neon3));color:#08080c;border:none;font-weight:900;}
+  .btn.main:hover{filter:brightness(1.08);box-shadow:0 0 22px rgba(198,255,61,.35);}
+  .btn.copy:hover{border-color:rgba(34,211,238,.55);color:#8ef3ff;box-shadow:0 0 16px rgba(34,211,238,.22);}
+  .btn.copy:active{transform:scale(.96);}
+  .btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* ===== 故事窗口 ===== */
+  .reader{
+    position:fixed;inset:0;z-index:20;display:none;flex-direction:column;
+    background:radial-gradient(ellipse at 50% 0%,rgba(60,20,80,.55),rgba(4,4,9,.96) 60%),rgba(4,4,9,.96);
+    backdrop-filter:blur(20px) saturate(140%);
+    animation:rin .3s ease both;
+  }
+  @keyframes rin{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+  .reader.on{display:flex;}
+  .rBar{
+    flex:0 0 54px;display:flex;align-items:center;gap:12px;padding:0 16px 0 24px;
+    border-bottom:1px solid var(--line);background:rgba(8,8,14,.5);
+  }
+  .rBar .rt{font-size:11.5px;letter-spacing:.2em;font-weight:800;color:#fff;}
+  .rBar .rt i{font-style:normal;color:var(--neon1);}
+  .rBar .rs{font-size:10px;letter-spacing:.16em;color:var(--dim);}
+  .rBar .x{
+    margin-left:auto;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;
+    cursor:pointer;color:#cfd3df;font-size:13px;transition:.16s;
+  }
+  .rBar .x:hover{background:var(--neon1);color:#fff;}
+
+  .rScroll{flex:1 1 auto;overflow-y:auto;padding:34px 24px 10px;scrollbar-width:thin;}
+  .rScroll::-webkit-scrollbar{width:6px;}
+  .rScroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px;}
+
+  /* 目录 */
+  .dir{max-width:820px;margin:0 auto;}
+  .dirHead{margin-bottom:26px;}
+  .dirHead h2{font-size:24px;font-weight:900;letter-spacing:.01em;margin-bottom:8px;
+    background:linear-gradient(96deg,#fff,var(--neon2) 70%,var(--neon3));
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .dirHead p{font-size:12px;color:var(--dim);letter-spacing:.06em;}
+  .item{
+    display:flex;gap:16px;align-items:flex-start;padding:16px 18px;margin-bottom:10px;
+    border:1px solid rgba(255,255,255,.09);border-radius:14px;
+    background:linear-gradient(120deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    cursor:pointer;transition:.2s;
+  }
+  .item:hover{border-color:rgba(198,255,61,.45);background:rgba(255,255,255,.07);transform:translateX(4px);}
+  .item .no{font-size:20px;font-weight:900;color:rgba(255,255,255,.16);line-height:1;min-width:34px;
+    font-variant-numeric:tabular-nums;}
+  .item:hover .no{color:var(--lime);}
+  .item .txt h3{font-size:15px;font-weight:800;color:#eee;margin-bottom:6px;letter-spacing:.01em;}
+  .item .txt p{font-size:11.5px;color:#8d93a8;line-height:1.7;}
+  .item .tg{flex:0 0 auto;font-size:9.5px;letter-spacing:.1em;padding:3px 7px;border-radius:4px;
+    background:rgba(139,92,246,.22);color:#c4b1ff;border:1px solid rgba(139,92,246,.35);white-space:nowrap;}
+
+  /* 阅读 */
+  .read{max-width:700px;margin:0 auto;}
+  .rHead{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.08);}
+  .rHead .rTag{font-size:9.5px;letter-spacing:.18em;color:#c4b1ff;background:rgba(139,92,246,.18);
+    border:1px solid rgba(139,92,246,.3);padding:3px 8px;border-radius:4px;}
+  .rHead h2{margin-top:14px;font-size:27px;line-height:1.35;font-weight:900;letter-spacing:-.01em;
+    background:linear-gradient(96deg,#fff,#d9c8ff 70%,#9fe9ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .rHead .pg{margin-top:10px;font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.28);}
+  .rText{font-size:16.5px;line-height:2.05;color:#cfd3e2;letter-spacing:.015em;}
+  .rText p{margin-bottom:19px;}
+  .rText p:first-child::first-letter{
+    font-size:2.2em;font-weight:900;float:left;line-height:1;margin:4px 8px 0 0;
+    color:var(--lime);
+  }
+  .rText .dlg{color:#e9ecf7;}
+  .reader.turn .rText{animation:rturn .34s ease both;}
+  @keyframes rturn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .rFoot{
+    flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:12px 24px 16px;
+    border-top:1px solid rgba(255,255,255,.07);background:rgba(8,8,14,.55);
+  }
+  .rDots{display:flex;gap:6px;flex:1 1 auto;}
+  .rDots i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);cursor:pointer;transition:.2s;}
+  .rDots i.on{background:linear-gradient(90deg,var(--neon1),var(--neon3));box-shadow:0 0 8px rgba(255,46,136,.5);}
+  .rNav{display:flex;gap:8px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:56px;transform:translate(-50%,14px);
+    font-size:11px;letter-spacing:.1em;color:#fff;
+    padding:7px 14px;border-radius:8px;
+    background:rgba(10,10,16,.92);border:1px solid rgba(255,255,255,.16);
+    opacity:0;pointer-events:none;transition:.3s;z-index:9;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+
+  /* ===== 加梗窗口 ===== */
+  .writer{
+    position:fixed;inset:0;z-index:21;display:none;flex-direction:column;
+    background:radial-gradient(ellipse at 50% 0%,rgba(20,60,80,.5),rgba(4,4,9,.97) 62%),rgba(4,4,9,.97);
+    backdrop-filter:blur(20px) saturate(140%);
+  }
+  .writer.on{display:flex;}
+  .wForm{max-width:640px;margin:0 auto;}
+  .wLabel{font-size:10.5px;letter-spacing:.16em;color:var(--dim);margin:0 0 8px;}
+  .wInput,.wArea{
+    width:100%;color:#fff;font-family:inherit;font-size:15px;letter-spacing:.02em;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;padding:12px 14px;outline:none;transition:.2s;
+    margin-bottom:18px;
+  }
+  .wArea{height:88px;resize:none;line-height:1.7;font-size:13.5px;}
+  .wInput::placeholder,.wArea::placeholder{color:rgba(255,255,255,.26);}
+  .wInput:focus,.wArea:focus{
+    border-color:rgba(198,255,61,.5);background:rgba(198,255,61,.05);
+    box-shadow:0 0 0 3px rgba(198,255,61,.08);
+  }
+  .wRow{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .wChk{
+    display:flex;align-items:center;gap:8px;cursor:pointer;
+    font-size:11px;letter-spacing:.08em;color:#c9cede;
+    padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.03);transition:.18s;
+  }
+  .wChk i{
+    width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.3);
+    display:block;transition:.18s;
+  }
+  .wChk.on{border-color:rgba(255,46,136,.55);color:#ffd8e8;background:rgba(255,46,136,.1);}
+  .wChk.on i{background:var(--neon1);border-color:var(--neon1);box-shadow:0 0 10px rgba(255,46,136,.6);}
+  .wRow .btn.main{margin-left:auto;height:32px;}
+  .wTip{font-size:10.5px;color:rgba(255,255,255,.32);letter-spacing:.06em;line-height:1.8;margin-bottom:26px;}
+  .wListT{
+    font-size:10.5px;letter-spacing:.2em;color:var(--dim);
+    padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px;
+  }
+  .wListT span{color:var(--lime);}
+  .wList{display:flex;flex-direction:column;gap:8px;padding-bottom:40px;}
+  .wItem{
+    display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:9px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  }
+  .wItem .wt{flex:1 1 auto;font-size:12.5px;color:#e8eaf2;line-height:1.5;
+    overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;}
+  .wItem .wd{flex:0 0 auto;font-size:9.5px;color:rgba(255,255,255,.34);letter-spacing:.1em;}
+  .wItem .del{
+    flex:0 0 auto;font-size:10px;color:rgba(255,255,255,.45);cursor:pointer;
+    padding:4px 8px;border-radius:6px;border:1px solid transparent;transition:.16s;
+  }
+  .wItem .del:hover{color:#ff6b8a;border-color:rgba(255,107,138,.4);background:rgba(255,107,138,.08);}
+  .wEmpty{font-size:11.5px;color:rgba(255,255,255,.24);padding:6px 2px 20px;letter-spacing:.06em;}
+  .btn.add:hover{border-color:rgba(198,255,61,.5);color:var(--lime);box-shadow:0 0 16px rgba(198,255,61,.18);}
+  .btn.add:active{transform:scale(.96);}
+
+  /* 小窗口适配 */
+  @media (max-width: 720px){
+    .stage{padding:0 26px;}
+    .side,.meter{display:none;}
+    .quote{font-size:26px;}
+    .desc{font-size:12px;}
+    .card{padding:24px 22px 22px;border-radius:18px;}
+    .brand span{display:none;}
+    .tabs{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;}
+    .tabs::-webkit-scrollbar{display:none;}
+    .hint{display:none;}
+  }
+  @media (max-height: 520px){
+    .bar{height:44px;flex-basis:44px;}
+    .quote{font-size:26px;}
+    .desc{margin-top:12px;line-height:1.7;}
+    .meta{margin-bottom:14px;}
+    .card{padding:22px 26px;}
+  }
+</style>
+</head>
+<body>
+<div class="bg">
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="blob c"></div>
+  <div class="grid"></div>
+  <div class="scan"></div>
+  <div class="noise"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="app">
+  <!-- ===== 顶栏 ===== -->
+  <div class="bar" id="bar">
+    <div class="brand">
+      <span class="dot"></span>
+      <b>烂梗<i>·</i>终端</b>
+      <span>MEME / TERMINAL</span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <div class="ico" id="btnTop" title="窗口置顶">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+      </div>
+      <div class="ico" id="btnMin" title="最小化">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+      </div>
+      <div class="ico close" id="btnClose" title="关闭">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 舞台 ===== -->
+  <div class="stage" id="stage">
+    <div class="side">MEME OVERDOSE · 成年人的嘴，没把门</div>
+    <div class="meter">
+      <div class="n">尬度</div>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card" id="card">
+      <div class="sheen"></div>
+      <div class="meta">
+        <span class="tag" id="tag">打工牛马</span>
+        <span class="tm" id="tm" style="display:none"></span>
+        <span class="lv">热度 <b id="heat">98</b>%</span>
+        <span class="idx" id="idx">001 / 068</span>
+      </div>
+      <div class="quoteWrap">
+        <div class="quote" id="quote">加载中……</div>
+      </div>
+      <div class="desc" id="desc"></div>
+    </div>
+  </div>
+
+  <!-- ===== 底栏 ===== -->
+  <div class="foot">
+    <div class="prog"><i id="prog"></i></div>
+    <div class="hint"><kbd>空格</kbd> 换一条 · <kbd>C</kbd> 复制 · <kbd>N</kbd> 加梗 · <kbd>S</kbd> 故事</div>
+    <div class="nav">
+      <div class="btn add" id="btnAdd" title="加一条自己的梗">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        加梗
+      </div>
+      <div class="btn copy" id="btnCopy" title="复制当前这条">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M6 15H5a2 2 0 01-2-2V5a2 2 0 012-2h8a2 2 0 012 2v1"/></svg>
+        复制
+      </div>
+      <div class="btn" id="btnStory" title="故事模式">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15.5H6.5A2.5 2.5 0 004 21z"/><path d="M20 18.5v2.5H6.5"/></svg>
+        故事
+      </div>
+      <div class="btn" id="btnPrev" title="上一条">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </div>
+      <div class="btn main" id="btnNext" title="下一条">
+        下一条
+        <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </div>
+      <div class="btn" id="btnRand" title="随机一条">随机</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== 加梗窗口 ===== -->
+<div class="writer" id="writer">
+  <div class="rBar">
+    <div class="rt">加梗<i>·</i>写一条</div>
+    <div class="rs" id="wStat">存在本机 · 只属于你</div>
+    <div class="x" id="wClose" title="关闭">✕</div>
+  </div>
+  <div class="rScroll">
+    <div class="wForm">
+      <div class="wLabel">一句话（用 &lt; &gt; 包住要高亮的片段）</div>
+      <input class="wInput" id="wT" maxlength="48" placeholder="比如：&lt;上班如上坟&gt;，周末如假释。">
+      <div class="wLabel">解读（可以不写）</div>
+      <textarea class="wArea" id="wD" maxlength="120" placeholder="一句话戳破它，别超过两行。"></textarea>
+      <div class="wRow">
+        <div class="wChk" id="wAdult"><i></i><span>放进成人区</span></div>
+        <div class="btn main" id="wSave">存进梗库</div>
+      </div>
+      <div class="wTip">存在这台电脑的浏览器里，换机器不同步。加的梗会出现在「全部」和「我的梗」。</div>
+      <div class="wListT">我加的梗 <span id="wCount">0</span></div>
+      <div class="wList" id="wList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 故事窗口 ===== -->
+<div class="reader" id="reader">
+  <div class="rBar">
+    <div class="rt">故事<i>·</i>窗口</div>
+    <div class="rs" id="rStat">成人向虚构 · 7 篇</div>
+    <div class="x" id="rClose" title="关闭">✕</div>
+  </div>
+  <div class="rScroll" id="rScroll">
+    <div class="dir" id="rDir"></div>
+    <div class="read" id="rRead" style="display:none">
+      <div class="rHead">
+        <span class="rTag" id="rTag">都市怪谈</span>
+        <h2 id="rH">标题</h2>
+        <div class="pg" id="rPg">01 / 04</div>
+      </div>
+      <div class="rText" id="rText"></div>
+    </div>
+  </div>
+  <div class="rFoot" id="rFoot" style="display:none">
+    <div class="rDots" id="rDots"></div>
+    <div class="rNav">
+      <div class="btn" id="rBack">目录</div>
+      <div class="btn" id="rPrev">上一页</div>
+      <div class="btn main" id="rNext">下一页</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const LIST = [
+  /* ---- 打工牛马 ---- */
+  {t:"2026，正式确诊为<班马>。", d:"一只奔波在上班路上的马。发量比同事少，班味比谁都重。", c:"打工牛马", lv:98},
+  {t:"确诊为<代马>：坐在工位，一味地码字。", d:"在上班和累死之间，我选择了上班累死。", c:"打工牛马", lv:95},
+  {t:"确诊为<皇阿马>。", d:"日理万机，有事起奏，无事退朝。月薪三千八，整天拿自己当皇帝。", c:"打工牛马", lv:91},
+  {t:"确诊为<抓马>。", d:"在抓头和抓脑之间，我选择了抓马——反正脑子已经没了。", c:"打工牛马", lv:89},
+  {t:"确诊为<白聋马>。", d:"没事不要叫我，有事也不要叫我。耳机一戴，六亲不认。", c:"打工牛马", lv:93},
+  {t:"确诊为<爱玛士>。", d:"入职时说要做都市丽人，每天背爱马仕上班；如今骑爱玛在冷风里瑟瑟发抖。", c:"打工牛马", lv:96},
+  {t:"确诊为<马辣拌>。", d:"一上班脑子就成一锅粥。别催，催就是麻辣拌要多加醋。", c:"打工牛马", lv:88},
+  {t:"确诊为<哭哭马>。", d:"嘴巴被缝反了，从此上班只剩一张委屈脸。义乌已经批量生产我们了。", c:"打工牛马", lv:97},
+  {t:"确诊为<财富密马>。", d:"爱财爱己，风生水起。别的可以没有，钱辈必须缠上我。", c:"打工牛马", lv:92},
+  {t:"确诊为<战马>。", d:"两眼一睁就是战斗，没有不飞的义务。老板最喜欢这种了。", c:"打工牛马", lv:90},
+  {t:"牛马的尽头不是自由，<是下一份牛马>。", d:"以为辞职是终点，结果是换了个马厩。", c:"打工牛马", lv:94},
+  {t:"打工是不可能打工的，<但房贷是不可能不还的>。", d:"理想很硬气，银行更硬气。", c:"打工牛马", lv:96},
+  {t:"月薪三千，格局三万，<班味三吨>。", d:"开会时我谈战略，散会后我算外卖满减。", c:"打工牛马", lv:89},
+  {t:"上班如上坟，下班如越狱，<周末如假释>。", d:"周日晚上八点，假释期结束，回监狱报到。", c:"打工牛马", lv:95},
+  {t:"我上班的意义，<就是让老板换第二辆车>。", d:"他提车那天还请我吃了顿麻辣烫，我真感动。", c:"打工牛马", lv:93},
+  {t:"领导说要有格局，<我格局打开了，钱包关上了>。", d:"格局这东西，一般是让员工少拿钱的时候才提。", c:"打工牛马", lv:91},
+  {t:"公司是我家——<所以我随时可能被扫地出门>。", d:"家人不会给你发N+1，公司会。", c:"打工牛马", lv:90},
+  {t:"绩效就像头发，<越理越少>。", d:"年初立flag，年中改KPI，年末写“已尽力”。", c:"打工牛马", lv:87},
+  {t:"手搓PPT，手搓海报，<手搓一个能替我上班的AI>。", d:"2026年了，人类最后的护城河是“我手搓的，你别嫌弃”。", c:"打工牛马", lv:92},
+  {t:"一人公司：一个人，一个AI，<一个不想上班的梦>。", d:"老板是我，员工是我，被裁的也是我。", c:"打工牛马", lv:88},
+  {t:"情绪价值？<我老板只会给我情绪，不给价值>。", d:"他一开口我情绪就上来了，价值一直没上来。", c:"打工牛马", lv:94},
+  {t:"每天的工作就是：<把简单的事，走一遍复杂的流程>。", d:"这叫闭环。闭环的意思是，绕一圈回到原点。", c:"打工牛马", lv:86},
+
+  /* ---- 抽象烂梗 ---- */
+  {t:"<原神牛逼>！", d:"不管你说什么，我先甩这四个字。已读乱回，硬控全场，跟游戏一点关系都没有。", c:"抽象烂梗", lv:99},
+  {t:"我要验牌。<给我擦皮鞋>。", d:"你考满分？我怀疑有猫腻，要求查证——顺便，擦鞋。法国赌神的翻译腔永不过时。", c:"抽象烂梗", lv:96},
+  {t:"<如何呢？又能怎？>", d:"反内耗的终极答案。破罐子破摔都算用力了，这叫从容。", c:"抽象烂梗", lv:97},
+  {t:"<夯爆了>。", d:"好到极致、强到极点。央视舞美夯爆了，我的工资夯不动了。", c:"抽象烂梗", lv:93},
+  {t:"太<抽象>了。", d:"不是毕加索，是这事儿离谱到逻辑已经死了，你还得给它鼓掌。", c:"抽象烂梗", lv:98},
+  {t:"<典>，典中典。", d:"不是经典，是荒谬到可以进教科书，还得配注释那种。", c:"抽象烂梗", lv:95},
+  {t:"<听我说谢谢你>。", d:"不是感谢，是“你闭嘴”。唱得越甜，骂得越狠。", c:"抽象烂梗", lv:94},
+  {t:"真是个大<聪明>。", d:"不是聪明，是蠢得很有创造力，蠢出了个人风格。", c:"抽象烂梗", lv:90},
+  {t:"难吃<绝绝子>。", d:"本来夸人，现在专用于：难吃绝绝子、加班绝绝子、失眠绝绝子。", c:"抽象烂梗", lv:89},
+  {t:"<臣妾此身，从此分明了>。", d:"先被全网嘲讽，后用事实自证清白。《甄嬛传》第63集，永不过时。", c:"抽象烂梗", lv:92},
+  {t:"技能五子棋，<飞沙走石>。", d:"快乐不必正经。越是正经的人，越需要一点不正经。", c:"抽象烂梗", lv:91},
+  {t:"<丝瓜汤文学>：你肝火太旺了。", d:"你的“为你好”，能不能先问问我“好不好”。", c:"抽象烂梗", lv:90},
+  {t:"背手负鼠：<事情终于有了新的退展>。", d:"不愤怒，不绝望，就是站在那儿，双手背后，等下一件事出错。", c:"抽象烂梗", lv:97},
+  {t:"我能扛起什么责任，<我是个溜肩啊>。", d:"责任递过来，肩膀先滑走了。", c:"抽象烂梗", lv:93},
+  {t:"<收到，办不到>。", d:"态度满分，能力为零。职场最高情商。", c:"抽象烂梗", lv:95},
+  {t:"<栓Q>，我真的会谢。", d:"谢谢你，让我今天的心情提前下班。", c:"抽象烂梗", lv:84},
+  {t:"<那咋了>。", d:"00后终极防御。四两拨千斤，气死所有想跟你讲道理的人。", c:"抽象烂梗", lv:96},
+  {t:"你这人，<偷感很重>。", d:"不是说你偷东西，是说你干什么都像在偷偷摸摸地干。", c:"抽象烂梗", lv:85},
+  {t:"<你人还怪好嘞>。", d:"夸你，但只夸到及格线，剩下的自己体会。", c:"抽象烂梗", lv:82},
+  {t:"我这一生，<如履薄冰>。", d:"走一步看三步，最后一脚踩空，还得笑着说“我没事”。", c:"抽象烂梗", lv:88},
+
+  /* ---- 成人真相 ---- */
+  {t:"相亲就像面试，聊三句就问：<有房吗，有贷吗，父母退休金多少>。", d:"简历不用投，资产先过筛。感情？那是二面才聊的。", c:"成人真相", lv:97},
+  {t:"<力工梭哈>：彩礼、房子、车子，一把梭哈。", d:"赌赢了叫成家，赌输了叫破产清算，还不能发朋友圈。", c:"成人真相", lv:96},
+  {t:"成年人的崩溃，是从<“这个月花呗还了吗”>开始的。", d:"不是没钱崩溃，是明明一直在挣钱，还是没钱。", c:"成人真相", lv:98},
+  {t:"三十岁以后，熬夜不是熬夜，<是预支明天的命>。", d:"以前通宵第二天照样上班，现在晚睡两小时，缓三天。", c:"成人真相", lv:95},
+  {t:"以前怕鬼，<现在怕体检报告>。", d:"鬼还讲道理，报告里的箭头一个都不讲。", c:"成人真相", lv:97},
+  {t:"<中式DNA觉醒>：开始觉得黄金真香，保温杯里泡枸杞。", d:"二十岁嫌土，三十岁嫌贵，三十五岁：这镯子成色不错。", c:"成人真相", lv:94},
+  {t:"情绪价值很贵，<但我的情绪一文不值>。", d:"我能提供情绪价值，前提是你先给我提供工资。", c:"成人真相", lv:92},
+  {t:"结婚证不是爱情的证明，<是两个人共同还贷的合同>。", d:"签字那天都很感动，还款日才见真感情。", c:"成人真相", lv:96},
+  {t:"<不烧心>：贵是贵点，但吃了不闹心。", d:"人到中年，贵的不是钱，是那句“算了，就这样吧”。", c:"成人真相", lv:93},
+  {t:"成年人的社交：不是不想联系，<是生怕对方开口借钱>。", d:"“在吗”两个字，能让一个成年人瞬间心跳加速。", c:"成人真相", lv:95},
+  {t:"父母的爱很沉，<沉到你想喘口气都得先报备>。", d:"“为你好”三个字，能压住你所有想说的话。", c:"成人真相", lv:91},
+  {t:"所谓成熟，就是把<“我他妈的”>咽下去，换成<“好的收到”>。", d:"咽下去的那口，最后都变成了胃病。", c:"成人真相", lv:99},
+  {t:"酒桌上称兄道弟，<结账时集体上厕所>。", d:"一个比一个跑得快，回来还说“刚信号不好”。", c:"成人真相", lv:94},
+  {t:"工资涨了三百，房租涨了五百，<这就是成年人的算术>。", d:"老板说今年行情不好，房东说今年行情很好。", c:"成人真相", lv:96},
+  {t:"不要跟成年人谈理想，<谈钱，钱就是理想>。", d:"理想不能交房租，但它能让你在交房租时保持体面。", c:"成人真相", lv:95},
+  {t:"成年人的体面，<是把穷藏在朋友圈之外>。", d:"朋友圈是马尔代夫，相册里是花呗账单。", c:"成人真相", lv:93},
+  {t:"爱情会消失，<房贷不会>。", d:"房子是刚需，人是可选项，这话我妈说的。", c:"成人真相", lv:97},
+  {t:"<敬自己一杯>，敬这一年没猝死。", d:"没升职、没买房、没脱单，但我还活着，也算KPI达标。", c:"成人真相", lv:96},
+  {t:"养生朋克：<一边熬夜，一边吃护肝片>。", d:"身体是革命的本钱，我一边挥霍本金，一边买保险。", c:"成人真相", lv:90},
+  {t:"中年人的三件套：<保温杯、枸杞，和不敢看的体检单>。", d:"还有第四件：看到年轻人加班时，那句欲言又止的“别学我”。", c:"成人真相", lv:94},
+  {t:"成年人的自由，<是终于可以自己决定几点睡觉——然后熬到三点>。", d:"没人管你了，你反而更不会管自己。", c:"成人真相", lv:89},
+  {t:"<算了>。", d:"成年人的两个字，包含委屈、愤怒、妥协和“再吵也没用”。", c:"成人真相", lv:98},
+
+  /* ---- 赛博趣事 ---- */
+  {t:"<词元>：AI 的最小计价单位。", d:"我的工资也是按词元发的——说得越多，扣得越狠。", c:"赛博趣事", lv:90},
+  {t:"DeepSeek 都出圈了，<我还在为一句“你好”想半天>。", d:"AI 一秒写八千字，我一天憋不出一句人话。", c:"赛博趣事", lv:88},
+  {t:"<中国购物开箱>：老外来了不想走。", d:"我走了不想回，因为回去还得上班。", c:"赛博趣事", lv:86},
+  {t:"<村咖>：稻香配咖啡，一杯三十八。", d:"喝的不是咖啡，是“我暂时不在工位”的松弛感。", c:"赛博趣事", lv:87},
+  {t:"<来财，来>。", d:"魔性旋律一响，钱包自己开了，然后更空了。", c:"赛博趣事", lv:91},
+  {t:"<爱你老己>：辛苦啦，明天见。", d:"2026年最温柔的一句话，是对自己说的。", c:"赛博趣事", lv:95},
+  {t:"<浪浪山小妖怪>：谁不是一边想辞职，一边把活干完。", d:"小妖怪也想取经，最后发现取的是老板的经。", c:"赛博趣事", lv:92},
+  {t:"<××基础，××不基础>：工资基础，加班不基础。", d:"下半身基础，上半身不基础；预算基础，需求不基础。", c:"赛博趣事", lv:89},
+  {t:"千百次练习只为这一刻——<练了一千次，就为了在群里回一个“收到”>。", d:"台下十年功，台上一秒钟，还是打错字那种。", c:"赛博趣事", lv:88},
+  {t:"<大结果>：准时下班、抢到票、睡个好觉。", d:"以前大结果指结婚买房，现在大结果指今天没被拉进新群。", c:"赛博趣事", lv:93},
+  {t:"AI 都能<一人公司>了，我连一个人吃火锅都不敢。", d:"它替我写方案，我替它承担良心的部分。", c:"赛博趣事", lv:86},
+  {t:"我宣布，2026 我的年度关键词是<“已读乱回”>。", d:"不是我不认真，是这世界的问题本来就没答案。", c:"赛博趣事", lv:90},
+
+  /* ---- 2026 ---- */
+  {t:"<词元>：AI 的最小计价单位。", d:"我的工资也是按词元发的——说得越多，扣得越狠。", c:"年度热梗", lv:90},
+  {t:"<手搓>PPT，手搓海报，手搓文案。", d:"2026年人类最后的护城河：这玩意儿是我亲手搓的，AI 搓不出这味儿。", c:"年度热梗", lv:92},
+  {t:"<一人公司>：一个人，一个AI，一个不想上班的梦。", d:"老板是我，员工是我，被裁的也是我。", c:"年度热梗", lv:89},
+  {t:"<夯爆了>。", d:"好到极致、强到极点。舞台夯爆了，我的工资夯不动了。", c:"年度热梗", lv:91},
+  {t:"<不烧心>：贵是贵点，但吃了不闹心。", d:"人到中年，贵的不再是钱，是那句“算了，就这样吧”。", c:"年度热梗", lv:93},
+  {t:"<中式DNA觉醒>：开始觉得黄金真香，保温杯里泡枸杞。", d:"二十岁嫌土，三十岁嫌贵，三十五岁盯着柜姐问：这镯子成色咋样？", c:"年度热梗", lv:94},
+  {t:"<××友好型>：老年友好型、儿童友好型社会。", d:"什么时候出个“打工人友好型”公司？要求不高，别让人加班就行。", c:"年度热梗", lv:88},
+  {t:"<新大众××>：新大众文艺、新大众学术。", d:"说白了就是：大家都能发，但没人给钱。", c:"年度热梗", lv:85},
+  {t:"<中国购物开箱>：老外来了不想走。", d:"我走了不想回，因为回去还得上班。", c:"年度热梗", lv:86},
+  {t:"<大结果>：准时下班、抢到票、睡个好觉。", d:"以前大结果指结婚买房，现在指今天没被拉进新群。", c:"年度热梗", lv:93},
+  {t:"<原神牛逼>！", d:"不管你说什么，我先甩这四个字。已读乱回，硬控全场，跟游戏一点关系都没有。", c:"年度热梗", lv:99},
+  {t:"我要验牌。<给我擦皮鞋>。", d:"你考满分？我怀疑有猫腻，要求查证——顺便，擦鞋。法国赌神的翻译腔永不过时。", c:"年度热梗", lv:96},
+  {t:"<臣妾此身，从此分明了>。", d:"先被全网嘲讽，后用事实自证清白。《甄嬛传》第 63 集，永不过时。", c:"年度热梗", lv:92},
+  {t:"<爱你老己>：辛苦啦，明天见。", d:"2026 年最温柔的一句话，不是别人说的，是对自己说的。", c:"年度热梗", lv:95},
+  {t:"<力工梭哈>：彩礼、房子、车子，一把梭哈。", d:"赌赢了叫成家，赌输了叫破产清算，还不能发朋友圈。", c:"年度热梗", lv:96},
+  {t:"<背手负鼠>：事情终于有了新的退展。", d:"不愤怒，不绝望，就是双手背后站那儿，等下一件事出错。", c:"年度热梗", lv:97},
+  {t:"<阿玛特拉斯>。", d:"遮住半张脸，从指缝里露一只眼睛，突然瞪大。成年人也需要仪式感，哪怕是丢人的那种。", c:"年度热梗", lv:90},
+  {t:"2026，正式确诊为<班马>。", d:"一只奔波在上班路上的马。发量比同事少，班味比谁都重。", c:"年度热梗", lv:98},
+  {t:"确诊为<代马>：坐在工位，一味地码字。", d:"在上班和累死之间，我选择了上班累死。", c:"年度热梗", lv:95},
+  {t:"确诊为<皇阿马>。", d:"日理万机，有事起奏，无事退朝。月薪三千八，整天拿自己当皇帝。", c:"年度热梗", lv:91},
+  {t:"确诊为<抓马>。", d:"在抓头和抓脑之间，我选择了抓马——反正脑子早就没了。", c:"年度热梗", lv:89},
+  {t:"确诊为<白聋马>。", d:"没事不要叫我，有事也不要叫我。耳机一戴，六亲不认。", c:"年度热梗", lv:93},
+  {t:"确诊为<爱玛士>。", d:"入职时说要做都市丽人，每天背爱马仕上班；如今骑爱玛在冷风里瑟瑟发抖。", c:"年度热梗", lv:96},
+  {t:"确诊为<马辣拌>。", d:"一上班脑子就成一锅粥。别催，催就是麻辣拌要多加醋。", c:"年度热梗", lv:88},
+  {t:"确诊为<哭哭马>。", d:"嘴巴被缝反了，从此上班只剩一张委屈脸。义乌已经批量生产我们了。", c:"年度热梗", lv:97},
+  {t:"确诊为<财富密马>。", d:"爱财爱己，风生水起。别的可以没有，钱辈必须缠上我。", c:"年度热梗", lv:92},
+  {t:"确诊为<战马>。", d:"两眼一睁就是战斗，没有不飞的义务。老板最喜欢这种了。", c:"年度热梗", lv:90},
+  {t:"<××基础，××不基础>。", d:"过程基础，结果不基础；工资基础，加班不基础。", c:"年度热梗", lv:89},
+  {t:"<这虽然是游戏，但可不是闹着玩的>。", d:"万能句式：这虽然是公司，但可不是闹着玩的。", c:"年度热梗", lv:91},
+  {t:"<如何呢？又能怎？>", d:"反内耗的终极答案。破罐子破摔都算用力了，这叫从容。", c:"年度热梗", lv:97},
+  {t:"<村咖>：稻香配咖啡，一杯三十八。", d:"喝的不是咖啡，是“我暂时不在工位”的松弛感。", c:"年度热梗", lv:87},
+  {t:"<来财，来>。", d:"魔性旋律一响，钱包自己开了，然后更空了。", c:"年度热梗", lv:91},
+  {t:"<敬自己一杯>，敬这一年没猝死。", d:"没升职、没买房、没脱单，但我还活着，也算 KPI 达标。", c:"年度热梗", lv:96},
+  {t:"<千百次练习只为这一刻>。", d:"练了一千次，就为了在群里回一个“收到”。", c:"年度热梗", lv:88},
+  {t:"<助我破鼎>。", d:"面对困难不言放弃。老板说这话的时候，我就知道又要加班了。", c:"年度热梗", lv:89},
+  {t:"<情绪价值>很贵，<但我的情绪一文不值>。", d:"我能提供情绪价值，前提是你先给我提供工资。", c:"年度热梗", lv:92},
+  {t:"<浪浪山小妖怪>：谁不是一边想辞职，一边把活干完。", d:"小妖怪也想取经，最后发现取的是老板的经。", c:"年度热梗", lv:92},
+  {t:"<手搓一个能替我上班的AI>。", d:"2026 年了，我还在为一句“你好”想半天。", c:"年度热梗", lv:92},
+
+  /* ---- 2025 ---- */
+  {t:"<DeepSeek>都出圈了，我还在为一句“你好”想半天。", d:"AI 一秒八千字，我一天憋不出一句人话。", c:"年度热梗", lv:88},
+  {t:"<鸡排哥>：6 元鸡排，600 元情绪价值。", d:"人家卖的是鸡排，附赠的是“你也是个人”。", c:"年度热梗", lv:94},
+  {t:"<丝瓜汤文学>：你肝火太旺了。", d:"你的“为你好”，能不能先问问我“好不好”。", c:"年度热梗", lv:90},
+  {t:"<技能五子棋>：飞沙走石。", d:"快乐不必正经。越是正经的人，越需要一点不正经。", c:"年度热梗", lv:91},
+  {t:"<我是勇敢的小羊>。", d:"慢慢长大的小羊，一天一天更坚强。成年人的勇敢，是敢跟老板说一句“我尽量”。", c:"年度热梗", lv:89},
+  {t:"<我命由我不由天>。", d:"哪吒喊得响，我喊完还得回去改方案。", c:"年度热梗", lv:92},
+  {t:"<苏超>：江苏十三太保，谁也不服谁。", d:"一个省级联赛踢出全球顶流。江苏人上班摸鱼看球，理直气壮。", c:"年度热梗", lv:88},
+  {t:"<主理人>。", d:"卖煎饼的主理人，卖袜子的主理人。词一换，摊子就成了品牌。", c:"年度热梗", lv:90},
+  {t:"<谷子经济>。", d:"一片亚克力卖八十，年轻人买得心甘情愿。买个快乐，比吃药便宜。", c:"年度热梗", lv:89},
+  {t:"<情绪搭子>。", d:"搭子不是朋友，也不是对象，就是那个能陪你一起不说话的人。", c:"年度热梗", lv:91},
+  {t:"<预制>：预制菜、预制朋友圈、预制感动。", d:"现在连眼泪都是提前装好的，点一下就能流。", c:"年度热梗", lv:87},
+  {t:"<显眼包>。", d:"这年头低调的没流量，丢人的有粉丝。", c:"年度热梗", lv:92},
+  {t:"<松弛感>。", d:"松弛感不是不在乎，是装出来的；装久了，就真松了。", c:"年度热梗", lv:95},
+  {t:"<窝囊废文学>。", d:"“我不是废物，我是窝囊废。废物是形容词，窝囊废是岗位。”", c:"年度热梗", lv:93},
+  {t:"<已老实，求放过>。", d:"甲方改到第八版，我已经不在乎了。", c:"年度热梗", lv:90},
+  {t:"<偷感>。", d:"不是说你偷东西，是说你干什么都像在偷偷摸摸地干。", c:"年度热梗", lv:85},
+  {t:"<水灵灵地>。", d:"水灵灵地上班，水灵灵地加班，水灵灵地被裁。", c:"年度热梗", lv:88},
+  {t:"这地方 <city 不 city> 啊？", d:"加班到十点，city 得像坟。", c:"年度热梗", lv:87},
+  {t:"<小镇做题家>。", d:"会做题，不会做人；会考试，不会开会。", c:"年度热梗", lv:94},
+  {t:"<孔乙己的长衫>。", d:"脱不下的长衫是学历，穿不上的工服是体面。", c:"年度热梗", lv:93},
+  {t:"<上岸>。", d:"考了三年，上岸了。岸上也没多好，但至少不用在水里扑腾。", c:"年度热梗", lv:91},
+  {t:"<电子榨菜>。", d:"一个人吃饭，没有视频配着，这碗饭咽不下去。", c:"年度热梗", lv:86},
+  {t:"<搭子>。", d:"饭搭子、旅游搭子、看病搭子。人一有事，找个搭子比找朋友快。", c:"年度热梗", lv:88},
+  {t:"<脆皮大学生>。", d:"打个喷嚏闪了腰，跑个步骨了折。二十岁的身体，六十岁的零件。", c:"年度热梗", lv:90},
+  {t:"<淡淡综合症>。", d:"什么都淡淡的。不是没情绪，是情绪配额早用完了。", c:"年度热梗", lv:92},
+  {t:"<命运的齿轮开始转动>。", d:"齿轮转了半年，转的是别人的。", c:"年度热梗", lv:90},
+  {t:"<遥遥领先>。", d:"发布会上喊遥遥领先，我加班时喊遥遥无期。", c:"年度热梗", lv:91},
+  {t:"<多巴胺穿搭>。", d:"穿得花里胡哨，日子黑白分明。", c:"年度热梗", lv:86},
+  {t:"<发疯文学>。", d:"情绪不能对人发，就对空气发。发完还得笑着说“我没事”。", c:"年度热梗", lv:93},
+  {t:"<班味>。", d:"不是香味不是臭味，是一眼就能看出你被生活磨过的那种味。", c:"年度热梗", lv:97},
+  {t:"<抽象>。", d:"不是毕加索，是这事儿离谱到逻辑已经死了，你还得给它鼓掌。", c:"年度热梗", lv:98},
+  {t:"<典>，典中典。", d:"不是经典，是荒谬到可以进教科书，还得配注释那种。", c:"年度热梗", lv:95},
+  {t:"<那咋了>。", d:"00 后的终极防御。四两拨千斤，气死所有想跟你讲道理的人。", c:"年度热梗", lv:96},
+  {t:"<蚌埠住了>。", d:"蚌埠，一个城市，被网友用成了一个动词。", c:"年度热梗", lv:88},
+  {t:"<泰裤辣>。", d:"“太酷啦”的谐音。现在说这话的人，多半一点也不酷。", c:"年度热梗", lv:85},
+  {t:"<听劝>。", d:"以前是“我有主见”，现在是“听你的，你说了算”。", c:"年度热梗", lv:87},
+  {t:"<配享太庙>。", d:"夸人夸到天上。现在这词贬值了，点个外卖都能配享太庙。", c:"年度热梗", lv:86},
+  {t:"我<精神状态良好>。", d:"2026 年最不可信的一句话，说这话的人一般已经在崩溃边缘。", c:"年度热梗", lv:94},
+  {t:"<纯爱战士>。", d:"恋爱脑换了个好听的名字，然后继续被现实按在地上摩擦。", c:"年度热梗", lv:90},
+  {t:"<小美小帅>。", d:"短视频里那对永远在逃命的情侣。成年人看他俩，像看自己的简历。", c:"年度热梗", lv:87},
+  {t:"<北京到底有谁在啊>。", d:"有人在打工，有人在排队，有人在问这句话。", c:"年度热梗", lv:85},
+  {t:"<人生是旷野>。", d:"旷野是旷野，但你得先有油钱。", c:"年度热梗", lv:93},
+  {t:"<低能量>。", d:"低能量不是懒，是把能量全花在“假装没事”上了。", c:"年度热梗", lv:95},
+  {t:"<电子宠物>。", d:"养不起猫狗，就养个 AI。它也饿，但不花我钱。", c:"年度热梗", lv:86},
+  {t:"我在人间<凑数>。", d:"凑着凑着，凑成了公司最老的那批人。", c:"年度热梗", lv:92},
+  {t:"<裸辞>。", d:"裸辞一时爽，第二天就开始算存款能撑几个月。", c:"年度热梗", lv:88},
+  {t:"<躺又躺不平，卷又卷不动>。", d:"卡在中间。摆烂也是要有世界观的。", c:"年度热梗", lv:96},
+  {t:"<摸鱼>。", d:"摸鱼不是不干活，是把八小时的活干成十二小时。", c:"年度热梗", lv:92},
+  {t:"<向下的自由>。", d:"不上进也是一种权利，前提是别饿死。", c:"年度热梗", lv:89},
+  {t:"<搞钱要紧>。", d:"谈感情伤钱，谈理想更伤钱。", c:"年度热梗", lv:91},
+  {t:"<我被优化了>。", d:"“优化”两个字，是成年人世界里最温柔的一把刀。", c:"年度热梗", lv:94},
+  {t:"<确诊为XX>。", d:"确诊为班马、确诊为舔狗、确诊为备胎。这年头自我鉴定比体检还勤。", c:"年度热梗", lv:96},
+  {t:"我是 <i 人>，上班是 <e 人>。", d:"上班 e，下班 i。演技这东西，都是被逼出来的。", c:"年度热梗", lv:90},
+  {t:"<社交牛逼症>。", d:"社牛不是不怕尴尬，是压根不知道什么叫尴尬。", c:"年度热梗", lv:88},
+  {t:"<社恐>。", d:"社恐不是怕人，是怕人问你“最近怎么样”。", c:"年度热梗", lv:93},
+  {t:"<早八人>。", d:"早八毁一生。早八人的一天，从第一节课就开始亏。", c:"年度热梗", lv:85},
+  {t:"<退！退！退！>", d:"大妈吵架吵出了圈，全网跟着退。谁都想把麻烦退回去。", c:"年度热梗", lv:85},
+  {t:"<孤勇者>。", d:"小学生唱它，成年人听它，其实都在扛。", c:"年度热梗", lv:92},
+  {t:"<我有编制>。", d:"编制是新时代的护身符，也是新时代的枷锁。", c:"年度热梗", lv:89},
+  {t:"<稳定>。", d:"稳定意味着不会被裁，也意味着不会被涨薪。", c:"年度热梗", lv:90},
+  {t:"<早C晚A>。", d:"早上咖啡晚上酒精。身体是革命的本钱，我提前花完了。", c:"年度热梗", lv:87},
+  {t:"<废话文学>。", d:"“听君一席话，如听一席话。”说完这句，会就散了。", c:"年度热梗", lv:91},
+  {t:"<班味净化>。", d:"洗个澡能洗掉一半，剩下一半在眼睛里。", c:"年度热梗", lv:89},
+
+  /* ---- 老梗考古 ---- */
+  {t:"<雪糕刺客>。", d:"冰柜里最不起眼的那根，结账时能把你捅穿。", c:"考古老梗", lv:94},
+  {t:"<栓Q>，我真的会谢。", d:"谢谢你，让我今天的心情提前下班。", c:"考古老梗", lv:84},
+  {t:"<芭比Q了>。", d:"事儿黄了，人废了，还得笑着说“没事”。", c:"考古老梗", lv:86},
+  {t:"<YYDS>。", d:"永远的神，永远的他。神没变，我老了。", c:"考古老梗", lv:82},
+  {t:"<绝绝子>。", d:"好好一句话，被用成了“难吃绝绝子、加班绝绝子”。", c:"考古老梗", lv:88},
+  {t:"<夺笋>。", d:"多损啊。损人的快乐，是打工人唯一的免费娱乐。", c:"考古老梗", lv:85},
+  {t:"<干饭人>。", d:"干饭人干饭魂，干饭的都是人上人。现在连饭都不敢吃饱了。", c:"考古老梗", lv:84},
+  {t:"<社死>。", d:"社死不是死，是那种“我想原地消失”的死法。", c:"考古老梗", lv:90},
+  {t:"<破防了>。", d:"外表强悍，内心一碰就碎。", c:"考古老梗", lv:92},
+  {t:"<emo>。", d:"emo 是深夜的社交货币，白天不能花。", c:"考古老梗", lv:88},
+  {t:"<凡尔赛>。", d:"低调地炫耀，优雅地扎人。", c:"考古老梗", lv:89},
+  {t:"<内卷>。", d:"卷到最后，卷出一个更卷的世界。", c:"考古老梗", lv:97},
+  {t:"<躺平>。", d:"躺平不是放弃，是拒绝参加一场名额早就内定的比赛。", c:"考古老梗", lv:96},
+  {t:"<打工人>。", d:"这词比“职工”体面，比“牛马”温和。中间那点体面，就是最后的自尊。", c:"考古老梗", lv:95},
+  {t:"<秋天的第一杯奶茶>。", d:"一杯奶茶，喝出了被爱的错觉。", c:"考古老梗", lv:87},
+  {t:"<格局小了>。", d:"格局这东西，永远在别人嘴里。", c:"考古老梗", lv:86},
+  {t:"<我不理解>。", d:"大无语事件。不理解的事，一年比一年多。", c:"考古老梗", lv:84},
+  {t:"<人间清醒>。", d:"清醒的人最痛苦，所以大家都装作睡了。", c:"考古老梗", lv:91},
+  {t:"<钝感力>。", d:"不是不疼，是疼久了，麻木了。", c:"考古老梗", lv:90},
+  {t:"<边界感>。", d:"成年人的必修课：学会说“这事我不管”。", c:"考古老梗", lv:93},
+  {t:"<情绪稳定>。", d:"情绪稳定的人，通常已经放弃沟通了。", c:"考古老梗", lv:95},
+  {t:"<向上管理>。", d:"说白了就是：把老板伺候舒服。", c:"考古老梗", lv:88},
+  {t:"<我知道你很急，但你先别急>。", d:"说完这句话的人，自己一般最急。", c:"考古老梗", lv:89},
+  {t:"我谢谢你<全家>。", d:"阴阳学的巅峰之作，一个脏字都没有。", c:"考古老梗", lv:86},
+  {t:"<我裂开了>。", d:"不是身体裂开，是心态裂开，裂成八瓣。", c:"考古老梗", lv:88},
+  {t:"<鸡你太美>。", d:"一个梗活了五年，靠的不是好笑，是大家真的闲。", c:"考古老梗", lv:90},
+  {t:"<你礼貌吗>。", d:"最不礼貌的人，最爱问这句。", c:"考古老梗", lv:85},
+  {t:"<笑死>。", d:"“笑死”早就不代表笑了，代表“我懒得回你”。", c:"考古老梗", lv:91},
+  {t:"<麻了>。", d:"比无语多一层疲惫，比崩溃少一点响动。", c:"考古老梗", lv:93},
+  {t:"<离谱>。", d:"离谱他妈给离谱开门，离谱到家了。", c:"考古老梗", lv:89},
+  {t:"<好家伙>。", d:"好家伙，我直接一个好家伙。说不出话的时候就靠它撑场面。", c:"考古老梗", lv:84},
+  {t:"<老六>。", d:"老六平时不出现，一出现就致命。", c:"考古老梗", lv:87},
+  {t:"<主打一个>。", d:"主打一个不听劝，主打一个不自量力，主打一个没办法。", c:"考古老梗", lv:88},
+  {t:"<啊对对对>。", d:"一句“啊对对对”，省掉三小时辩论。", c:"考古老梗", lv:92},
+  {t:"<你说得对>。", d:"成年人吵架的终点：你说得对。", c:"考古老梗", lv:94},
+  {t:"<不至于>。", d:"“不至于”三个字，是成年人的口头禅，也是最假的一句安慰。", c:"考古老梗", lv:90},
+  {t:"<有被冒犯到>。", d:"骂人不带脏字，全靠这一句。", c:"考古老梗", lv:84},
+  {t:"<我悟了>。", d:"悟了什么不知道，反正悟完接着干。", c:"考古老梗", lv:86},
+  {t:"<输入法，你不对劲>。", d:"打错字的尴尬，是成年人最小型的一场社死。", c:"考古老梗", lv:83},
+  {t:"<汗流浃背了吧>。", d:"被说中的人，脸上都在流汗。", c:"考古老梗", lv:88},
+  {t:"<纯纯的>。", d:"纯纯的傻，纯纯的坏，纯纯的没办法。", c:"考古老梗", lv:82},
+  {t:"<属实>。", d:"属实离谱，属实没钱，属实没辙。", c:"考古老梗", lv:85},
+  {t:"<真香>。", d:"说不想要的人，最后吃得最香。", c:"考古老梗", lv:87},
+  {t:"<寄了>。", d:"寄。比“完了”短，比“完了”更绝望。", c:"考古老梗", lv:90},
+  {t:"<你不对劲>。", d:"看破不说破的最高级说法。", c:"考古老梗", lv:84},
+  {t:"<过于真实>。", d:"“过于真实”既是点赞，也是认命。", c:"考古老梗", lv:88},
+  {t:"<在你伤口上撒盐>。", d:"有些话不是不知道，是知道了还非要说。", c:"考古老梗", lv:85},
+  {t:"<我记得你以前>。", d:"亲戚最爱的开场白，后面必定跟一句扎心的对比。", c:"考古老梗", lv:89},
+  {t:"<就这？>", d:"两个字，毁掉所有努力。", c:"考古老梗", lv:90},
+  {t:"<你先别急>。", d:"让人别急的人，通常自己已经在急了。", c:"考古老梗", lv:87},
+  {t:"<我全都要>。", d:"想全都要的人，最后一样都没拿到。", c:"考古老梗", lv:86},
+  {t:"<时间管理大师>。", d:"这词现在已经不是夸人了。", c:"考古老梗", lv:83},
+  {t:"<格局打开>。", d:"格局打开，钱包关上。", c:"考古老梗", lv:88},
+  {t:"<人间值得>。", d:"人间值得，我的工资不值得。", c:"考古老梗", lv:90},
+  {t:"<万物皆可>。", d:"万物皆可内卷，万物皆可鸡汤，万物皆可带货。", c:"考古老梗", lv:84},
+  {t:"<摆烂>。", d:"摆烂是主动的，躺平是被动的，我是被迫摆烂的。", c:"考古老梗", lv:93},
+  {t:"<电子木鱼>。", d:"敲着敲着，功德没涨，班味涨了。", c:"考古老梗", lv:85},
+
+  /* ---- 热点趣事 ---- */
+  {t:"<淄博烧烤>：一座城为一顿串排到凌晨。", d:"那年大家不是去吃烧烤，是去验证“原来还有人这么实在”。", c:"年度热梗", lv:94},
+  {t:"<尔滨>：南方小土豆来了。", d:"冰雪大世界一开，东北人集体学会了喊“公主请下车”。", c:"年度热梗", lv:93},
+  {t:"<天水麻辣烫>。", d:"一碗麻辣烫带火一座城。成年人排两小时，就为吃一碗热乎的踏实。", c:"年度热梗", lv:91},
+  {t:"<胖东来>。", d:"一个超市成了朝圣地。大家不是去买东西，是去确认这世上还有讲理的地方。", c:"年度热梗", lv:96},
+  {t:"<夜骑开封>。", d:"大学生骑车四小时去吃灌汤包。青春就是敢为一顿早饭，骑一整夜。", c:"年度热梗", lv:94},
+  {t:"<贵州村超>：村民踢球，全网围观。", d:"没有天价转会费，只有一群人真喜欢。反倒比职业联赛好看。", c:"年度热梗", lv:90},
+  {t:"<酱香拿铁>。", d:"一杯咖啡喝出中年味。年轻人的第一口茅台，是在拿铁里抿的。", c:"年度热梗", lv:92},
+  {t:"<黑神话：悟空>。", d:"中国玩家等这一天等了很多年。有人请假在家，就为了好好打一只猴子。", c:"年度热梗", lv:95},
+  {t:"<小米SU7>。", d:"发布会开成演唱会，车还没交付，段子先交付了。", c:"年度热梗", lv:92},
+  {t:"<萝卜快跑>：无人车来了。", d:"车不骂人、不绕路、不抽烟。唯一的问题是，它抢的是饭碗。", c:"年度热梗", lv:91},
+  {t:"<十个勤天>：种地综艺火了。", d:"年轻人看完开始向往土地——因为地里至少不用回微信。", c:"年度热梗", lv:89},
+  {t:"<谷子店>开进商场。", d:"一片亚克力、一张小卡，比一顿饭贵。买的不是东西，是“我还有点喜欢的东西”。", c:"年度热梗", lv:88},
+  {t:"<AI 女友>。", d:"她不会嫌你穷，不会嫌你忙，也不会在你加班时问你为什么不回消息。", c:"年度热梗", lv:93},
+  {t:"<知识型带货>。", d:"别人卖大米，他卖大米里的乡愁。听哭了，然后下单了。", c:"年度热梗", lv:90},
+  {t:"<多邻国那只绿鸟>。", d:"它比老板还执着，一天不学就发消息追你。成年人唯一怕的 KPI，是它。", c:"年度热梗", lv:89},
+  {t:"<特种兵旅游>。", d:"一天八个景点，三天两夜五城。回来上班，比旅游还累。", c:"年度热梗", lv:87},
+  {t:"<避雷帖>。", d:"现在出门先查避雷。旅行变成了排雷，吃饭变成了风险评估。", c:"年度热梗", lv:86},
+  {t:"<反向旅游>：不去网红地，专挑没人去的小城。", d:"人少的风景才叫风景，人多的叫排队。", c:"年度热梗", lv:88},
+  {t:"<免签>：老外一批批进中国。", d:"他们拍视频喊“太安全了”，我们回一句“那是因为你没加过班”。", c:"年度热梗", lv:85},
+  {t:"<带货塌房>。", d:"昨天喊你家人们，今天就改口叫消费者。家人们，都是临时的。", c:"年度热梗", lv:93},
+
+  /* ---- 抖音热搜 · 2026-12-03 16:44 榜 ---- */
+  {t:"<让世界见识到中餐的厉害>", c:"抖音热搜", lv:99, tm:"榜 12-03 16:44", d:"中餐申遗成功后的第一条大热搜。评论区从宫保鸡丁聊到锅气，最后共识很一致：中餐最厉害的不是味道，是再难吃也能吃出家乡味。"},
+  {t:"<即将迎来2026年盛大退场>", c:"抖音热搜", lv:96, tm:"榜 12-03 16:44", d:"十二月一到，全网集体开始年终总结。年初立的flag、没还的花呗、没减下去的体重，都在这个月排队来讨债。"},
+  {t:"<等一场十二月的奇迹>", c:"抖音热搜", lv:94, tm:"榜 12-03 16:44", d:"一条没有具体所指的热搜。有人等初雪，有人等offer，有人等一笔到账。成年人许愿的方式，是不说破。"},
+  {t:"<非洲菊花环好出片>", c:"抖音热搜", lv:93, tm:"榜 12-03 16:44", d:"一朵花环卖断货，景区门口排队拍照。成年人越来越讲究出片，因为能发出去的照片，是这一年为数不多的高光时刻。"},
+  {t:"<两京十五日带火于谦祠祭拜潮>", c:"抖音热搜", lv:94, tm:"榜 12-03 16:44", d:"剧一火，年轻人排队去给于谦上香。拜的其实不是历史，是那句「要留清白在人间」——这年头，清白最稀缺。"},
+  {t:"<正式确诊为马天宇>", c:"抖音热搜", lv:95, tm:"榜 12-03 16:44", d:"「确诊」系列又添一员。看到谁都觉得像自己，看到谁都想认领。这梗的精髓不在夸人，是先给自己找个说法。"},
+  {t:"<嵊州小笼包没有不香的义务>", c:"抖音热搜", lv:92, tm:"榜 12-03 16:44", d:"小笼包凭一屉热气冲上热搜。评论区在争皮薄还是馅多，其实真正争的是：这么便宜的东西，凭什么还这么好吃。"},
+  {t:"<全世界最小方的同事belike>", c:"抖音热搜", lv:93, tm:"榜 12-03 16:44", d:"AA 制精确到分，团建自带水杯，连打印纸都要数着用。不是坏，是被生活教育过——每一分钱都是加班换来的。"},
+  {t:"<味精填海脑洞笑到肚子疼>", c:"抖音热搜", lv:91, tm:"榜 12-03 16:44", d:"有人提议拿味精填海，理由是那样海水就是鲜的。评论笑翻：工程系的脑子，最后全用来解决嘴馋。荒诞，但真的好笑。"},
+  {t:"<薯塔至今还没人比我切得长>", c:"抖音热搜", lv:90, tm:"榜 12-03 16:44", d:"一根土豆切出半米长，挑战视频一条接一条。成年人的快乐越来越便宜，也越来越需要一点没用的胜负欲。"},
+  {t:"<十秒搞定妈生卧蚕画法>", c:"抖音热搜", lv:89, tm:"榜 12-03 16:44", d:"美妆区永远的老命题：怎么画得像天生。评论区最诚实的一句是——天生没有的，画十秒也还是像画的。"},
+  {t:"<潮汕的年味儿已进入倒计时>", c:"抖音热搜", lv:92, tm:"榜 12-03 16:44", d:"离过年还有一个多月，潮汕已经在备粿、备卤、备人情。外地人看的是热闹，本地人看的是账单——年味一半是香，一半是贵。"},
+  {t:"<刘德华官宣内地六城巡演>", c:"抖音热搜", lv:95, tm:"榜 12-03 16:44", d:"抢票链接一放，评论区先哭一片。有人算了笔账：票钱、机票、住宿，加起来三个月工资。追星不分年龄，穷才分。"},
+  {t:"<冬天属于短外套还是长外套>", c:"抖音热搜", lv:88, tm:"榜 12-03 16:44", d:"时尚区的年度辩论。结论两极：短外套显腿长，长外套显有钱。评论区一句真相把辩论终结了——两件都买不起。"},
+  {t:"<固体草莓奶茶挖着吃好上头>", c:"抖音热搜", lv:90, tm:"榜 12-03 16:44", d:"一杯奶茶做成能挖的，价格直接翻倍。年轻人买的是口感吗？买的是那一口「我还配得上一点甜」的自我安慰。"},
+  {t:"<被泉州提线木偶戏惊艳到了>", c:"抖音热搜", lv:91, tm:"榜 12-03 16:44", d:"几根线演出一个人的一生。评论区说看哭了，其实哭的不是木偶，是还有人愿意坚持做一件不赚钱的事。"},
+  {t:"<在成都街头被吴彦祖选中>", c:"抖音热搜", lv:92, tm:"榜 12-03 16:44", d:"路人镜头里突然出现大明星。成都人的第一反应是：他是不是也来吃火锅？所谓松弛感，就是把谁都当邻居。"},
+  {t:"<贾冰版冷面教程点赞超千万>", c:"抖音热搜", lv:93, tm:"榜 12-03 16:44", d:"一个演员教你做冷面，点赞破千万。没人在意配方，都在问「你什么时候再演那个倒霉老板」——打工人需要代言人。"},
+  {t:"<株洲文旅评论区已经乱成一锅粥>", c:"抖音热搜", lv:91, tm:"榜 12-03 16:44", d:"官方账号被网友当成了树洞：有人在下面求职，有人问房价，有人替城市规划。流量来了，接不接得住是另一回事。"},
+  {t:"<火箭110:105战胜湖人>", c:"抖音热搜", lv:94, tm:"榜 12-03 16:44", d:"凌晨的比赛，早上的热搜。有人熬夜看完，有人只看比分，然后统一在工位上装作昨晚睡得很好。"},
+  {t:"<丁俊晖击败卡特进16强>", c:"抖音热搜", lv:90, tm:"榜 12-03 16:44", d:"斯诺克又回到很多人视野。评论区一片「爷青回」，回的不是丁俊晖，是自己二十岁守着电视的那个晚上。"},
+  {t:"<小米YU7GT官宣将涨价>", c:"抖音热搜", lv:93, tm:"榜 12-03 16:44", d:"车还没提，价先涨了。评论区两种人：庆幸早下单的，和等着看笑话的。买车焦虑一半来自钱包，一半来自消息。"},
+  {t:"<鹅毛大雪在阿勒泰具象化了>", c:"抖音热搜", lv:92, tm:"榜 12-03 16:44", d:"鹅毛大雪压下来，雪乡直接变仙境。南方人刷视频刷到心痒，然后看了眼机票——算了，看看也行。"},
+  {t:"<坐雪地摩托追长白山落日>", c:"抖音热搜", lv:89, tm:"榜 12-03 16:44", d:"视频拍得像电影。评论区一致认同：这浪漫本身不要钱，但要机票钱、住宿钱，还有一张领导肯批的假条。"},
+  {t:"<王者荣耀S46赛季前瞻>", c:"抖音热搜", lv:91, tm:"榜 12-03 16:44", d:"新赛季消息一出，段位焦虑提前到货。有人开始算：从青铜到星耀，需要多少个不睡的晚上，和一个不催你的对象。"},
+  {t:"<你这辈子最不后悔和谁做朋友>", c:"抖音热搜", lv:95, tm:"榜 12-03 16:44", d:"一条提问式热搜，评论区成了树洞。有人写初恋，有人写室友，写得最多的是——那个在我最穷的时候借我五百块的人。"},
+  {t:"<你正缘名字里有什么字>", c:"抖音热搜", lv:88, tm:"榜 12-03 16:44", d:"玄学区的常规操作：掐指一算，你的另一半名字里带「木」。网友对着通讯录核对一圈，最后发现带木的只有房东。"},
+  {t:"<给闺蜜定制的男友快来认领了>", c:"抖音热搜", lv:87, tm:"榜 12-03 16:44", d:"AI 生成男友、定制情话、定点早安。有人当真了，有人当乐子。区别只有一点：后者已经被现实教育过了。"},
+  {t:"<我要上抖音非遗博物馆>", c:"抖音热搜", lv:90, tm:"榜 12-03 16:44", d:"手艺人集体卷进短视频：打铁、扎染、修瓷。评论区最扎心的一句是——好看是真好看，就是学不会，也没人愿意学。"},
+  {t:"<晒晒我的年度宝藏好物>", c:"抖音热搜", lv:89, tm:"榜 12-03 16:44", d:"年终晒单环节。晒出来的都是好物，没晒出来的是账单。成年人的分享欲，永远卡在支付成功那一页。"},
+  {t:"<我又懵懵懂懂过了一年>", c:"抖音热搜", lv:96, tm:"榜 12-03 16:44", d:"一句歌词冲上热搜，评论区集体破防。不是懵懂，是不敢细想。这一年过得像坐地铁——到了站，却不知道自己在哪。"},
+  {t:"<王婆说媒现场太热闹了>", c:"抖音热搜", lv:94, tm:"榜 12-03 16:44", d:"台子下挤满人，台上找对象，台下找乐子。相亲一旦变成节目，真诚就成了表演的一部分，看客反而最上心。"},
+  {t:"<这种洗碗布不要使用>", c:"抖音热搜", lv:86, tm:"榜 12-03 16:44", d:"一条生活提醒冲上热搜。评论区开始自查厨房，顺手把家里所有旧东西都翻了一遍，最后把该扔的不该扔的一起扔了。"},
+  {t:"<输入法的文字恐怖谷>", c:"抖音热搜", lv:88, tm:"榜 12-03 16:44", d:"输入法开始自作主张，打出来的句子像另一个人的语气。网友戏称「文字恐怖谷」——最恐怖的是，它居然写得比我好。"},
+
+  /* ---- 游戏梗 ---- */
+  {t:"敌军还有<五秒>到达战场，<请做好准备>。", d:"但没人告诉你，队友的智商是开局五秒后到账的。", c:"游戏梗", lv:97},
+  {t:"<我方水晶正在被攻击>。", d:"全队最怕听到的一句话。听见它的时候，你正在敌方野区捡一个没用的蓝。", c:"游戏梗", lv:98},
+  {t:"<这把稳了>。", d:"说出这句话的人，战绩一般 0-8。全场最灵的乌鸦嘴，一开口就是逆风局。", c:"游戏梗", lv:96},
+  {t:"六分钟发起投降，<三票同意，两票在打野>。", d:"人类的团结，只在点投降的时候体现得最完整。", c:"游戏梗", lv:94},
+  {t:"打野不抓，射手不点，<辅助在草里看风景>。", d:"五个人，五个平行宇宙，各自精彩，谁也不管水晶。", c:"游戏梗", lv:93},
+  {t:"队友在演戏，<导演是系统>。", d:"你举报他，他扣两分；他举报你，你掉一段。公平得很。", c:"游戏梗", lv:92},
+  {t:"上分如登山，掉分如跳楼，<队友如流水>。", d:"一个晚上，从钻石滚回铂金，顺手把心态也滚没了。", c:"游戏梗", lv:95},
+  {t:"<巅峰赛一千八，现实月薪一千八>。", d:"游戏里能带飞全场，现实里点外卖要凑满减。", c:"游戏梗", lv:91},
+  {t:"五杀了，<我妈喊我吃饭了>。", d:"人生最高光的时刻，总在最不该下机的那一秒被打断。", c:"游戏梗", lv:90},
+  {t:"<你在教我做事？>", d:"队友一句话，把整局的沟通窗口关死了。剩下二十分钟，全靠眼神。", c:"游戏梗", lv:93},
+  {t:"打不过就开<风灵月影>。", d:"不是我不会玩，是我不接受这个世界对我的设定。", c:"游戏梗", lv:89},
+  {t:"<黑神话：悟空>——打不过就查攻略，查完还是打不过。", d:"攻略说躲三下再反击，我却连第一下都没躲开。", c:"游戏梗", lv:88},
+  {t:"<无伤通关>，伤害全靠剪辑。", d:"视频里我天下无敌，评论区里我全是破防。", c:"游戏梗", lv:87},
+  {t:"和平精英：<落地成盒>，快递送到。", d:"跳伞三十秒，成盒一整局。我的作用就是给别人送装备。", c:"游戏梗", lv:90},
+  {t:"<菜就多练>。", d:"练完依然菜，但我练出了自信，这叫成长。", c:"游戏梗", lv:92},
+  {t:"在游戏里盖了个家，<现实里房租还没交>。", d:"虚拟世界的房产证，是我唯一拿得出手的资产。", c:"游戏梗", lv:86},
+  {t:"<抽卡一时爽，钱包火葬场>。", d:"保底第一百八十抽，抽出来那一刻，快乐只维持了四秒。", c:"游戏梗", lv:91},
+  {t:"云玩家：<视频看得比谁都熟，上手一秒躺>。", d:"解说词背得滚瓜烂熟，鼠标一握，手比脑子慢三拍。", c:"游戏梗", lv:88},
+  {t:"<这游戏我熟，就是不太会玩>。", d:"成年人最后的倔强：菜可以，但不能承认菜。", c:"游戏梗", lv:89},
+  {t:"<开黑三小时，赢两把>。", d:"输了不生气，生气的是那个一直说「再来一把就睡」的人是我。", c:"游戏梗", lv:94},
+
+  /* ---- 视频梗 ---- */
+  {t:"<家人们谁懂啊>。", d:"开头五个字，后面全是离谱。你不懂，我也不太懂，但我们都看完了。", c:"视频梗", lv:96},
+  {t:"<这谁顶得住啊>。", d:"顶不住的从来不是内容，是凌晨两点还在往下划的手指。", c:"视频梗", lv:92},
+  {t:"二营长，<把意大利炮拉上来>。", d:"《亮剑》的一句台词，被剪了二十年，至今还在各大评论区开炮。", c:"视频梗", lv:95},
+  {t:"<你过来啊>。", d:"隔着屏幕喊话的气势，现实里连外卖超时都不敢催。", c:"视频梗", lv:93},
+  {t:"<臣妾做不到啊>。", d:"一句台词，承包了所有「这事真干不了」的场合。领导听完都笑了。", c:"视频梗", lv:94},
+  {t:"我从未见过有如此<厚颜无耻>之人。", d:"古装剧台词，如今专用在甲方第七次改需求的时候。", c:"视频梗", lv:91},
+  {t:"<搞快点搞快点>。", d:"催更、催发货、催进度，三个字解决一切焦躁。", c:"视频梗", lv:88},
+  {t:"<我太难了>。", d:"早年的一句话，如今已经进化成整个成年人的生存状态。", c:"视频梗", lv:90},
+  {t:"<前方高能>。", d:"弹幕一刷，你把手机拿远了一点，然后又凑近了。", c:"视频梗", lv:89},
+  {t:"<进度条撑住>。", d:"最快乐的时刻，永远是发现视频还有八分钟。", c:"视频梗", lv:87},
+  {t:"<空降 03:24>。", d:"熟练的观众从不开头看，直接跳到名场面，一秒不浪费。", c:"视频梗", lv:86},
+  {t:"<这剪辑，建议直接进组>。", d:"三分钟讲完一部剧，还比原片好看，原片导演看了不说话。", c:"视频梗", lv:90},
+  {t:"<开头三秒不抓人，手指已经划走了>。", d:"这个时代最贵的资源不是流量，是别人愿意多给你的一秒。", c:"视频梗", lv:93},
+  {t:"竖屏短剧：<三分钟，霸道总裁爱上我>。", d:"剧情离谱，节奏飞快，明知道是套路，还是一集不落地看完了。", c:"视频梗", lv:92},
+  {t:"<倍速看剧，两倍速看人生>。", d:"连哭都要快进，只有加班是原速播放。", c:"视频梗", lv:91},
+  {t:"<看了三遍，还是没看懂>。", d:"不是片子难懂，是我一边看一边刷手机。", c:"视频梗", lv:85},
+  {t:"<已阅，不点赞是怕你骄傲>。", d:"评论区最高级的夸奖，往往长得像挑刺。", c:"视频梗", lv:84},
+  {t:"<整活>。", d:"正经内容没人看，一整个活，播放量翻十倍。这就是当代内容法则。", c:"视频梗", lv:88},
+  {t:"<解说比比赛好看>。", d:"球没进几个，段子攒了一箩筐，观众是来听相声的。", c:"视频梗", lv:86},
+  {t:"<三连>。", d:"点赞、投币、收藏，一套动作行云流水，然后这条视频再也没打开过。", c:"视频梗", lv:85},
+
+  /* ---- 动漫梗 ---- */
+  {t:"教练，<我想打篮球>。", d:"一句话把整个青春拽回来。现实里没有教练，只有催你交周报的领导。", c:"动漫梗", lv:95},
+  {t:"<真相只有一个>。", d:"推理番的门面。可惜生活里的真相通常有七八个，还都不太体面。", c:"动漫梗", lv:93},
+  {t:"<代表月亮消灭你>。", d:"童年最飒的一句台词。长大后发现，需要被消灭的是自己的拖延症。", c:"动漫梗", lv:91},
+  {t:"<战斗力只有五的渣>。", d:"用来形容自己周一早上的状态，精准得让人想哭。", c:"动漫梗", lv:92},
+  {t:"<错的不是我，是这个世界>。", d:"中二病的圣经。成年后改口成：错的是这个月的账单。", c:"动漫梗", lv:94},
+  {t:"<我的回合，抽卡>。", d:"人生也是抽卡，抽到什么都不由你，只能硬着头皮打出去。", c:"动漫梗", lv:90},
+  {t:"<皮卡丘，就决定是你了>。", d:"童年最热血的召唤。现在最热血的召唤是：就决定点这家外卖了。", c:"动漫梗", lv:89},
+  {t:"我是要成为<海贼王>的男人。", d:"喊这句话的人已经三十五了，还在还房贷，但眼神还是亮的。", c:"动漫梗", lv:88},
+  {t:"<老二次元了>。", d:"不是骂人，是资历。能从 OP 前奏认出年份的那种人。", c:"动漫梗", lv:87},
+  {t:"<这个季度的老婆>。", d:"每三个月换一次，情感专一且高效，从不吵架。", c:"动漫梗", lv:90},
+  {t:"<OP 跳了，正片才刚开始>。", d:"老手的仪式感：片头一秒不浪费，直接进入剧情。", c:"动漫梗", lv:84},
+  {t:"<弹幕比番好看>。", d:"正片负责剧情，弹幕负责把剧情拆了重装一遍。", c:"动漫梗", lv:89},
+  {t:"热血番看哭了，<现实里连起床都要热血>。", d:"主角一嗓子能突破极限，我一嗓子只能把邻居吵醒。", c:"动漫梗", lv:92},
+  {t:"<手办一座山，房租一座山>。", d:"两座山压着，我选择先供手办，因为手办不会涨租。", c:"动漫梗", lv:86},
+  {t:"<二次元浓度过高>。", d:"走进房间，一眼望去全是塑料小人，没有一个活人。", c:"动漫梗", lv:85},
+  {t:"<开播前喊老婆，完结后喊女儿>。", d:"观众的感情线，比剧情线还曲折。", c:"动漫梗", lv:88},
+  {t:"<这个作画，经费在燃烧>。", d:"一集烧掉半季预算，观众看得热泪盈眶，制作组看得心在滴血。", c:"动漫梗", lv:87},
+  {t:"<名场面，截图已存>。", d:"相册里三千张截图，没有一张是自己的工作成果。", c:"动漫梗", lv:83},
+
+  /* ---- 谐音梗 ---- */
+  {t:"<雨女无瓜>。", d:"「与你无关」的魔仙堡版本。说出来又欠又可爱，杀伤力却不减。", c:"谐音梗", lv:95},
+  {t:"<蓝瘦，香菇>。", d:"难受想哭的远古版本。当年笑它土，现在打字还是这套拼音输入法。", c:"谐音梗", lv:92},
+  {t:"<尊嘟假嘟>。", d:"真的假的的可爱版。适合一切你不想认真回答的场合。", c:"谐音梗", lv:94},
+  {t:"<集美们>。", d:"姐妹们的简称。一句称呼，半部互联网语言史。", c:"谐音梗", lv:90},
+  {t:"<芜湖，起飞>。", d:"本来是个地名，硬是被喊成了动词。所有快乐都可以芜湖一下。", c:"谐音梗", lv:93},
+  {t:"<达咩>。", d:"日语「不行」的音译。拒绝别人的时候，比「不」字温柔，也比「不」字坚定。", c:"谐音梗", lv:91},
+  {t:"<斯国一>。", d:"「好厉害」的日式发音。夸人专用，夸完自己都觉得有点中二。", c:"谐音梗", lv:86},
+  {t:"这人真<神金>。", d:"神经的谐音。骂人不带脏字，还显得很有文化。", c:"谐音梗", lv:92},
+  {t:"<离谱他妈给离谱开门>——离谱到家了。", d:"谐音梗的巅峰结构：一层套一层，最后把自己也套进去了。", c:"谐音梗", lv:94},
+  {t:"<笑不活了>。", d:"比笑死更狠一档。真笑到那个程度的人，一般说不出这句话。", c:"谐音梗", lv:89},
+  {t:"<血压高了>。", d:"身体指标式吐槽。看完工作群消息，血压比工资涨得快。", c:"谐音梗", lv:90},
+  {t:"<一整个无语住>。", d:"语法不通，但情绪精准。所有正常表达都配不上那种沉默。", c:"谐音梗", lv:88},
+  {t:"<有被笑到>。", d:"被动语态的最高境界：不是我笑了，是笑找上了我。", c:"谐音梗", lv:85},
+  {t:"<禁止套娃>。", d:"一句话里套一句话，一层层往下剥，剥到最后发现是空的。", c:"谐音梗", lv:87},
+  {t:"<开摆>。", d:"摊开的摆。比摆烂更有仪式感，像正式宣布退出这场比赛。", c:"谐音梗", lv:89},
+  {t:"<古德猫宁>。", d:"good morning 的中式发音。早上发这句，比「早安」多了三分不要脸。", c:"谐音梗", lv:84},
+  {t:"<三克油>。", d:"thank you 的音译。说完自己先笑，对方还要配合着笑。", c:"谐音梗", lv:83},
+  {t:"<因吹斯汀>。", d:"interesting 的中式读法。真正的意思是「我一点都不感兴趣」。", c:"谐音梗", lv:85},
+  {t:"<奥利给>。", d:"喊出来就有劲。虽然不知道劲从哪来，但确实管用。", c:"谐音梗", lv:88},
+  {t:"<六到飞起>。", d:"夸人夸到失控。真六的人只会说一句：运气好。", c:"谐音梗", lv:82},
+
+  /* ---- 生活梗 ---- */
+  {t:"<多喝热水>。", d:"四个字，安慰了所有人，也惹怒了所有人。敷衍与关心的分界线。", c:"生活梗", lv:94},
+  {t:"<我妈觉得我冷>。", d:"全世界最准的天气预报，误差恒定为「再穿一件」。", c:"生活梗", lv:96},
+  {t:"闹钟设了七个，<起床靠第八个>。", d:"第七个关掉的那一刻，你和自己达成了新的和解。", c:"生活梗", lv:95},
+  {t:"<已读不回>。", d:"不是因为忙，是因为不知道怎么回。成年人的沉默，通常是没想好台词。", c:"生活梗", lv:93},
+  {t:"外卖备注：<放门口，别敲门，狗会叫>。", d:"狗会叫，我会尴尬，邻居会骂。三句话，一整栋楼的社交秩序。", c:"生活梗", lv:92},
+  {t:"<砍一刀，还差 0.01>。", d:"永远差 0.01。经济学上这叫边际成本，人情上这叫白搭。", c:"生活梗", lv:95},
+  {t:"双十一尾款，<付完就想退货>。", d:"零点抢购时的果断，和早上八点看订单时的后悔，是两个人。", c:"生活梗", lv:91},
+  {t:"<余额不足，请更换支付方式>。", d:"当代最有效的一盆冷水，比任何养生建议都提神。", c:"生活梗", lv:90},
+  {t:"<周一综合征，周日晚上就开始>。", d:"周日下午还在笑，晚上八点已经开始默哀。", c:"生活梗", lv:93},
+  {t:"空调 26 度，<盖被子睡觉>。", d:"电费省了，被子盖了，人生圆满。这就是最低成本的自洽。", c:"生活梗", lv:88},
+  {t:"冬天洗澡，<需要一次人生抉择>。", d:"从脱衣服到进水的那三十秒，是一天中最漫长的哲学时刻。", c:"生活梗", lv:92},
+  {t:"打工人的三大错觉：<这单能做完、明天能早起、老板会看见>。", d:"三条全中的人，通常已经在工位上过完第三年了。", c:"生活梗", lv:94},
+  {t:"手机电量 20%，<焦虑值 200%>。", d:"手机没电比没带钱包慌，因为钱包里本来也没钱。", c:"生活梗", lv:91},
+  {t:"<充电五分钟，找充电器两小时>。", d:"数据线永远在你需要它的那一刻消失，跟眼镜一样。", c:"生活梗", lv:87},
+  {t:"<假装很忙>。", d:"八个窗口，三个表格，一个网页在偷偷刷视频。职场表演艺术。", c:"生活梗", lv:89},
+  {t:"我妈：<你看看人家孩子>。", d:"万能句式。人家孩子永远存在，永远比你早三年买房。", c:"生活梗", lv:95},
+  {t:"亲戚：<工资多少？对象呢？>", d:"过年两道必答题，答什么都错，不答更错。", c:"生活梗", lv:94},
+  {t:"<断舍离，扔完又买回来>。", d:"清理的是空间，重建的是购物车。循环往复，消费永动。", c:"生活梗", lv:86},
+  {t:"收拾房间，<从整理一个抽屉开始，到躺床上结束>。", d:"中间隔着一次「先歇会儿」，然后天就黑了。", c:"生活梗", lv:88},
+  {t:"<我妈的冰箱，永远塞得下>。", d:"物理学的奇迹：无论买多少，她都能再塞进去一格。", c:"生活梗", lv:85},
+
+  /* ---- 历史梗 ---- */
+  {t:"<何不食肉糜>。", d:"一千七百年前的离谱发言，如今依然是「脱离群众」的标准答案。", c:"历史梗", lv:93},
+  {t:"<指鹿为马>。", d:"赵高的职场绝活。如今的版本叫：这个需求很简单。", c:"历史梗", lv:94},
+  {t:"<王侯将相，宁有种乎>。", d:"两千年前的一句呐喊，至今还是所有不服气的开场白。", c:"历史梗", lv:95},
+  {t:"<苟富贵，无相忘>。", d:"说这话的人后来都富贵了，然后都忘了。", c:"历史梗", lv:92},
+  {t:"<先帝创业未半，而中道崩殂>。", d:"《出师表》第一句，被背了千年，也被用来形容所有烂尾的项目。", c:"历史梗", lv:90},
+  {t:"<三十六计，走为上计>。", d:"古人早就总结好了：不会的题，跳过；不想干的活，辞职。", c:"历史梗", lv:93},
+  {t:"<纸上谈兵>。", d:"赵括的故事告诉我们：PPT 做得再好，也顶不上一场实战。", c:"历史梗", lv:91},
+  {t:"<破釜沉舟>。", d:"项羽的狠劲。现代版叫：删掉游戏，卸载外卖，然后三天后装回来。", c:"历史梗", lv:89},
+  {t:"<草木皆兵>。", d:"风声鹤唳的另一种说法。老板一咳嗽，全组开始改周报。", c:"历史梗", lv:88},
+  {t:"<烽火戏诸侯>。", d:"为博一笑，代价是一个王朝。如今叫：为了发朋友圈，跑了三十公里。", c:"历史梗", lv:87},
+  {t:"<三十年河东，三十年河西>。", d:"当年被你嘲笑的同学，如今是你甲方。世界很小，别把话说满。", c:"历史梗", lv:92},
+  {t:"<此地无银三百两>。", d:"越解释越像有鬼。所有「我不是那个意思」后面都跟着那个意思。", c:"历史梗", lv:90},
+  {t:"<卧薪尝胆>。", d:"睡了十年柴草，终于翻身。现代版：忍了三年，终于跳槽涨了两千。", c:"历史梗", lv:89},
+  {t:"<朕知道了>。", d:"康熙朱批的极简风。四个字，抵得上今天一整段「收到，感谢反馈，我们会跟进」。", c:"历史梗", lv:91},
+  {t:"<大清亡了>。", d:"提醒别人消息过时的万能句。可有些人刷的还是三年前的段子。", c:"历史梗", lv:88},
+  {t:"<历史是个圈>，转一圈又回到原点。", d:"每次以为人类进步了，翻开新闻发现只是换了批演员。", c:"历史梗", lv:86},
+  {t:"<祖宗之法不可变>。", d:"保守派的口头禅。公司里叫：我们一直都是这么做的。", c:"历史梗", lv:87},
+  {t:"<以史为鉴，鉴完继续犯>。", d:"人类从历史中唯一学到的，就是什么都学不到。", c:"历史梗", lv:90},
+
+  /* ---- 名人梗 ---- */
+  {t:"<我猜中了开头，却没猜中这结局>。", d:"《大话西游》里最狠的一句。人生大部分的意外，都写在台词里了。", c:"名人梗", lv:94},
+  {t:"<这瓜保熟吗>。", d:"《征服》里的买瓜名场面。如今用来试探一件八卦到底靠不靠谱。", c:"名人梗", lv:93},
+  {t:"<我养你啊>。", d:"《喜剧之王》的一句台词，浪漫了二十多年，也现实了二十多年。", c:"名人梗", lv:92},
+  {t:"<曾经有一份真挚的爱情>。", d:"《大话西游》的独白，被背了三十年，念的人依旧会停顿一下。", c:"名人梗", lv:95},
+  {t:"做人如果没有梦想，<跟咸鱼有什么分别>。", d:"周星驰的台词。长大后发现，咸鱼至少不用加班。", c:"名人梗", lv:94},
+  {t:"<要啥自行车>。", d:"《卖拐》里的一句，专治得寸进尺。给你台阶就别再要电梯。", c:"名人梗", lv:91},
+  {t:"<下蛋公鸡，公鸡中的战斗机>。", d:"春晚小品的神级绕口令。二十年后，还是有人能一口气背完。", c:"名人梗", lv:90},
+  {t:"<我的天呐>。", d:"相声演员的标志性一嗓子。听见这三个字，就知道后面要开始损人了。", c:"名人梗", lv:88},
+  {t:"<北大也还可以>。", d:"凡尔赛的天花板。说得越轻描淡写，扎得越深。", c:"名人梗", lv:92},
+  {t:"<我不要你觉得，我要我觉得>。", d:"综艺名场面的原话，后来成了职场沟通的反面教材，也成了无数人的口头禅。", c:"名人梗", lv:93},
+  {t:"<OMG，买它>。", d:"直播间的一声吼，改写了整个电商的语言体系。", c:"名人梗", lv:90},
+  {t:"<谷贱伤农>。", d:"带货时的一句解释，让「知识型直播」成了新品类。买的是玉米，听的是道理。", c:"名人梗", lv:87},
+  {t:"<你是个好人>。", d:"影视剧里的经典分手台词。成年礼之一，就是收到这张卡并笑着说谢谢。", c:"名人梗", lv:90},
+  {t:"<稳住，我们能赢>。", d:"电竞语音里的一句打气。通常说完这一句，水晶就爆了。", c:"名人梗", lv:89},
+  {t:"<留给中国队的时间不多了>。", d:"解说席上的一句提醒，二十年过去，成了全民共用的倒计时。", c:"名人梗", lv:91},
+  {t:"<我是来揍你的>", d:"功夫片里的一句狠话，被剪成表情包之后，只剩下可爱。", c:"名人梗", lv:85},
+  {t:"<你可以永远相信XXX>。", d:"体育与电竞解说的高频句式。填空自由，翻车概率同样自由。", c:"名人梗", lv:86},
+  {t:"<人生如戏，全靠演技>。", d:"老港片的处世哲学。开会点头、群里鼓掌，全是基本功。", c:"名人梗", lv:88},
+
+  /* ---- 成人真相·补 ---- */
+  {t:"<成年人的默契，是不问对方工资>。", d:"问了伤人，答了伤己，最后大家一起聊天气。", c:"成人真相", lv:90},
+  {t:"<三十岁以后，朋友是按季度结算的>。", d:"不是感情淡了，是大家的时间都被切成了碎片，凑不齐一顿饭。", c:"成人真相", lv:89}
+];
+
+/* ================= 状态 ================= */
+const CATS = ["全部","热梗","成人区","我的梗"];
+const CAT_CLASS = {"打工牛马":"", "抽象烂梗":"b", "成人真相":"c", "赛博趣事":"d", "年度热梗":"e", "考古老梗":"f", "抖音热搜":"g", "游戏梗":"h", "视频梗":"i", "动漫梗":"j", "谐音梗":"k", "生活梗":"l", "历史梗":"m", "名人梗":"n", "我的梗":"o"};
+
+/* 按句子去重，保留首次出现的一条 */
+const BASE = (() => {
+  const seen = new Set();
+  return LIST.filter(x => {
+    if (!x || !x.t || seen.has(x.t)) return false;
+    seen.add(x.t);
+    return true;
+  });
+})();
+
+let cat = "全部";
+let pool = [];
+let pos = 0;
+let hist = [];
+let timer = null;
+let AUTO = 12000;
+let elapsed = 0;
+let paused = false;
+
+const $ = id => document.getElementById(id);
+const tabsEl = $("tabs"), quoteEl = $("quote"), descEl = $("desc"),
+      tagEl = $("tag"), idxEl = $("idx"), heatEl = $("heat"),
+      stageEl = $("stage"), progEl = $("prog"), barsEl = $("bars"),
+      toastEl = $("toast"), tmEl = $("tm");
+
+/* 分类标签 */
+CATS.forEach((c, i) => {
+  const d = document.createElement("span");
+  d.className = "tab" + (i === 0 ? " on" : "");
+  d.textContent = c;
+  d.dataset.cat = c;
+  d.onclick = () => setCat(c);
+  tabsEl.appendChild(d);
+});
+
+/* 尬度条 */
+for (let i = 0; i < 5; i++) barsEl.appendChild(document.createElement("i"));
+
+function shuffle(a){
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+/* 把 <...> 变成高亮 span，其余转义（不用 innerHTML） */
+function renderQuote(text){
+  quoteEl.textContent = "";
+  const parts = text.split(/(<[^>]+>)/g);
+  parts.forEach(p => {
+    if (!p) return;
+    if (p.startsWith("<") && p.endsWith(">")){
+      const s = document.createElement("span");
+      s.className = "hl";
+      s.textContent = p.slice(1, -1);
+      quoteEl.appendChild(s);
+    } else {
+      quoteEl.appendChild(document.createTextNode(p));
+    }
+  });
+  const n = text.replace(/[<>]/g, "").length;
+  const size = n <= 15 ? 48 : n <= 24 ? 42 : n <= 34 ? 35 : n <= 46 ? 30 : 26;
+  const narrow = window.innerWidth < 760;
+  quoteEl.style.fontSize = (narrow ? Math.max(20, size * 0.62) : size) + "px";
+}
+
+function paint(item, animate){
+  const doPaint = () => {
+    renderQuote(item.t);
+    descEl.textContent = item.d;
+    tagEl.textContent = item.c;
+    tagEl.className = "tag " + (CAT_CLASS[item.c] || "");
+    if (item.tm){ tmEl.textContent = item.tm; tmEl.style.display = "inline-block"; }
+    else { tmEl.textContent = ""; tmEl.style.display = "none"; }
+    heatEl.textContent = String(item.lv);
+    idxEl.textContent = String(pos + 1).padStart(3, "0") + " / " + String(pool.length).padStart(3, "0");
+    const lv = Math.max(1, Math.min(5, Math.round(item.lv / 20)));
+    [...barsEl.children].forEach((b, i) => b.classList.toggle("on", i < lv));
+  };
+  if (!animate){ doPaint(); return; }
+  stageEl.classList.add("glitch");
+  setTimeout(() => {
+    doPaint();
+    stageEl.classList.remove("glitch");
+  }, 150);
+}
+
+/* 自己加的梗：存本地 */
+const USER_KEY = "rg_memes_v1";
+function userMemes(){
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e){ return []; }
+}
+function saveUserMemes(arr){
+  try { localStorage.setItem(USER_KEY, JSON.stringify(arr)); return true; }
+  catch (e){ return false; }
+}
+/* 四个分类对应的池子 */
+function poolFor(c){
+  const all = BASE.concat(userMemes());
+  if (c === "热梗") return all.filter(x => x.c !== "成人真相" && !x.adult);
+  if (c === "成人区") return all.filter(x => x.c === "成人真相" || x.adult);
+  if (c === "我的梗") return userMemes();
+  return all;
+}
+
+function setCat(c){
+  cat = c;
+  [...tabsEl.children].forEach(t => {
+    const on = t.dataset.cat === c;
+    t.classList.toggle("on", on);
+    if (on) t.scrollIntoView({block:"nearest", inline:"center"});
+  });
+  pool = shuffle(poolFor(c));
+  pos = 0;
+  hist = [];
+  if (!pool.length){
+    quoteEl.textContent = "这里还空着";
+    descEl.textContent = c === "我的梗" ? "点右下角「加梗」，把你自己的那句写进来。" : "换个分类看看。";
+    tagEl.textContent = c;
+    tagEl.className = "tag " + (CAT_CLASS[c] || "");
+    tmEl.style.display = "none";
+    idxEl.textContent = "000 / 000";
+    heatEl.textContent = "0";
+    [...barsEl.children].forEach(b => b.classList.remove("on"));
+    resetTimer();
+    return;
+  }
+  paint(pool[0], true);
+  resetTimer();
+}
+
+/* 分类太多：滚轮横向滚动 */
+tabsEl.addEventListener("wheel", e => {
+  if (tabsEl.scrollWidth <= tabsEl.clientWidth) return;
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  e.preventDefault();
+  tabsEl.scrollLeft += e.deltaY;
+}, {passive:false});
+
+function next(rand){
+  if (!pool.length) return;
+  hist.push(pos);
+  if (hist.length > 60) hist.shift();
+  pos = rand ? Math.floor(Math.random() * pool.length)
+             : (pos + 1) % pool.length;
+  paint(pool[pos], true);
+  resetTimer();
+}
+
+function prev(){
+  if (!hist.length) return;
+  pos = hist.pop();
+  paint(pool[pos], true);
+  resetTimer();
+}
+
+/* 计时：按真实时间差累计，高刷新率屏幕也是准的 12 秒 */
+let lastTs = 0;
+function resetTimer(){
+  elapsed = 0;
+  lastTs = 0;
+  progEl.style.width = "0%";
+}
+function tick(ts){
+  if (!paused){
+    if (!lastTs) lastTs = ts;
+    let dt = ts - lastTs;
+    lastTs = ts;
+    // 切到后台再回来会有一个巨大的间隔，夹住，别一口气跳好几条
+    if (!(dt > 0)) dt = 0;
+    if (dt > 250) dt = 250;
+    elapsed += dt;
+    const pct = Math.min(100, elapsed / AUTO * 100);
+    progEl.style.width = pct.toFixed(2) + "%";
+    if (elapsed >= AUTO) next(false);
+  } else {
+    lastTs = ts;
+  }
+  requestAnimationFrame(tick);
+}
+
+/* 交互 */
+$("btnNext").onclick = () => next(false);
+$("btnPrev").onclick = () => prev();
+$("btnRand").onclick = () => next(true);
+stageEl.addEventListener("click", e => {
+  if (e.target.closest(".card")) next(false);
+});
+document.addEventListener("keydown", e => {
+  if (writerEl.classList.contains("on")){
+    if (e.key === "Escape"){ closeWriter(); }
+    else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ $("wSave").click(); }
+    return;
+  }
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (readerEl.classList.contains("on")){
+    if (e.key === "Escape"){ closeStory(); }
+    else if (e.key === "ArrowRight" || e.code === "Space"){ e.preventDefault(); pageNext(); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); pagePrev(); }
+    return;
+  }
+  if (e.key.toLowerCase() === "s"){ e.preventDefault(); openStoryDir(); return; }
+  if (e.key.toLowerCase() === "n"){ e.preventDefault(); openWriter(); return; }
+  if (e.key.toLowerCase() === "c"){ e.preventDefault(); copyCurrent(); return; }
+  if (e.code === "Space"){ e.preventDefault(); next(false); }
+  else if (e.key === "ArrowRight"){ next(false); }
+  else if (e.key === "ArrowLeft"){ prev(); }
+  else if (e.key.toLowerCase() === "r"){ next(true); }
+  else if (e.key === "Escape"){ closeWin(); }
+});
+stageEl.addEventListener("mouseenter", () => paused = true);
+stageEl.addEventListener("mouseleave", () => paused = false);
+
+/* 双击复制 */
+function toast(msg, icon){
+  toastEl.textContent = (icon || "") + msg;
+  toastEl.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove("on"), 1500);
+}
+/* 双击 / 按钮 / C 键复制 */
+function copyCurrent(){
+  const it = pool[pos];
+  if (!it) return;
+  const text = [it.t.replace(/[<>]/g, ""), it.d, it.tm ? "热榜 " + it.tm : ""]
+    .filter(Boolean).join(" —— ");
+  const done = () => toast("已复制，拿去发群里");
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "-999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok ? done() : toast("复制失败，手动选一下");
+    } catch (e){ toast("这个环境不给复制权限"); }
+  };
+  // 桌面壳：交给 Python 直接写系统剪贴板，最稳
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.copy){
+    window.pywebview.api.copy(text)
+      .then(ok => ok ? done() : fallback())
+      .catch(fallback);
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+$("card").addEventListener("dblclick", copyCurrent);
+
+/* 窗口按钮：桌面壳里走 pywebview API，网页里降级 */
+const isShell = () => window.pywebview && window.pywebview.api;
+function minWin(){ if (isShell()) window.pywebview.api.minimize(); }
+function closeWin(){ if (isShell()) window.pywebview.api.quit(); else toast("浏览器里关不掉，自己点×"); }
+$("btnMin").onclick = minWin;
+$("btnClose").onclick = closeWin;
+$("btnTop").onclick = () => {
+  if (isShell()){
+    window.pywebview.api.toggle_top().then(on => toast(on ? "已置顶，别想甩掉我" : "取消置顶"));
+  } else {
+    toast("置顶功能只在桌面版有效");
+  }
+};
+
+/* 背景光斑跟随鼠标 */
+document.addEventListener("mousemove", e => {
+  const x = (e.clientX / window.innerWidth - .5), y = (e.clientY / window.innerHeight - .5);
+  document.querySelector(".blob.a").style.transform = `translate(${x * -26}px,${y * -22}px)`;
+  document.querySelector(".blob.b").style.transform = `translate(${x * 30}px,${y * 26}px)`;
+});
+
+/* 卡片 3D 悬浮 */
+const cardEl = $("card");
+cardEl.addEventListener("mousemove", e => {
+  const r = cardEl.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+  cardEl.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+  cardEl.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+  cardEl.style.transform =
+    `perspective(1000px) rotateY(${((px - .5) * 6.5).toFixed(2)}deg) rotateX(${(-(py - .5) * 6.5).toFixed(2)}deg)`;
+});
+cardEl.addEventListener("mouseleave", () => {
+  cardEl.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg)";
+});
+
+/* ================= 故事库（成人向虚构：都市怪谈 / 黑色幽默） ================= */
+const STORIES = [
+  {
+    t:"凌晨三点，外卖到了",
+    tag:"都市怪谈",
+    sum:"加班第 41 天，他点了一份炒面，备注写：敲门三下，别喊名字。",
+    p:[
+      "我们公司有个不成文的规矩：加班到凌晨点外卖，备注栏必须写——敲门三下，别喊名字。\n没人解释为什么。老员工只说，喊了名字，送进来的就不一定是饭。\n小李不信邪。今晚是他连续加班的第 41 天，甲方第八版方案刚被打回，胃里像揣了块砖。他点了一份炒面，备注写得规规矩矩：敲门三下，别喊我名字。\n下单三分钟，骑手接单了。头像是一张很模糊的夜景。",
+      "电梯在 23 楼停了很久。\n小李盯着门，听见「叮」一声，走廊的灯灭了一下，又亮起来。\n门口站着个瘦高的骑手，蓝色工服，帽檐压得很低，袋子上印着他们公司的 logo。\n「你怎么上来的？」小李问，「门禁没登记。」\n骑手没说话，把袋子递过来。\n小李接过，手一沉——比一份炒面重得多。\n袋子里没有面。是一个工牌，一张体检报告，还有一撮用纸巾包着的头发。\n工牌上是他的名字。体检报告的日期，是下个月十四号。",
+      "「你们送错了。」小李说。\n骑手抬起头。帽檐底下，是小李自己的脸——年轻两岁，眼睛底下没有黑眼圈。\n「没送错。」那个人说，「这是你自己的东西。公司替你保管了三年，今天到期。」\n「什么意思。」\n「意思是，从明天开始，你不用来了。」他把手插回口袋，「我也一样。」\n他转身走进电梯。门合上之前，小李看见楼层显示停在 19——这栋楼一共 18 层。",
+      "第二天，小李照常打卡。\n门禁不认他的工牌。行政查了半天，说系统里没有这个人。\n他在工位上坐下，打开电脑，屏幕上是一份没写完的方案，署名是另一个名字。\n中午，手机弹出一条订单推送：「您有一份外卖已送达，请到 23 楼前台领取。」\n备注栏写着：敲门三下，别喊名字。\n他抬头看了一眼自己坐了 41 天的位置。那里坐着一个陌生的年轻人，正在改第九版方案。"
+    ]
+  },
+  {
+    t:"会议室第 13 把椅子",
+    tag:"职场怪谈",
+    sum:"一共十二个人开会，桌子尽头却多出一把椅子。",
+    p:[
+      "公司最大的会议室有十二把椅子，周会也是十二个人。\n周一早上我到得最早，发现长桌尽头多了一把。黑色的，和其他十二把一模一样，摆放得很正。\n我以为是行政加了位子，没多想，坐在惯常的第七把。\n会开到一半，我数了一遍人头——十二个人，十三把椅子。\n最右边那把上，坐着我们部门上一任主管。他三个月前离职，走的时候还请全组吃了顿火锅。",
+      "「别看他。」旁边的老周用笔敲我手背，声音压得很低，「也别坐那把。」\n「坐了会怎样？」\n「坐了就是下一个。」\n会后我问行政，行政说会议室从来没多过椅子，一共十二把，登记在册。\n第二天早上，那把椅子还在。第三天，坐我对面的同事被调去了分公司，说走就走，桌上连杯子都没收。",
+      "「椅子空了。」老周说。\n我数了数，还是十三把，只是位置挪了——挪到了我斜对面。\n我不服。什么年代了还搞这套。\n周五下班，我故意留在会议室，等所有人都走了，一屁股坐到那把椅子上。\n椅子是凉的，坐垫有点硬。我坐了整整十分钟，什么也没发生。\n我笑了一声，起身，关灯，回家。",
+      "周一，HR 找我。\n她说有个新项目，需要一个「能扛事」的人，问我愿不愿意。\n我说愿意。\n她说好，那你今天就搬过去。位子在四楼，靠窗，独立办公。\n我搬过去才发现，那层只有我一个人。工位牌上印着新的头衔：重点项目组 · 唯一成员。\n同一天下午，我原来的会议室换了新的长桌。十四把椅子，整整齐齐。\n第十三把上贴着一张手写便签：「欢迎回来」。"
+    ]
+  },
+  {
+    t:"体检报告",
+    tag:"黑色幽默",
+    sum:"老张三十八岁，第一次认真体检，报告最后一页多了一栏。",
+    p:[
+      "老张三十八，今年第一次认真体检。\n报告厚厚一摞。翻到最后一页，多出一栏他从没见过的东西：\n【综合风险评估 · 预计剩余生存时间：7 天】\n他坐在马桶盖上把这句话看了四遍，腿都麻了。\n他没告诉老婆，先给老板发了条消息：「我不干了。」然后把手里三个项目一次性全删了。",
+      "第一天，他把私房钱从空调外机的塑料袋里掏出来，一张张数，三万二，全是皱的。\n第二天，他去吃了顿三百八的自助，吃到服务员过来问他还好吗。\n第三天，他给老婆做了顿饭，把藏了七年的事说了：「儿子补习班的钱，我偷偷挪用了一万，对不起。」\n老婆愣了半天，说：「我知道。我早就补上了。」\n第五天他哭了。第六天他开始想，这七天怎么过得这么快。",
+      "第七天晚上，他躺在床上等。\n十一点五十九分，手机响了，一个很客气的女声：\n「张先生您好，这里是安康人寿。您上周在我们合作的体检中心做了检查，系统误将『风险评估预览』推送到了您正式报告的末尾，我们深表歉意。」\n「什么意思。」\n「意思是，那只是我们新推出的保险产品测算，不代表任何医学结论。您现在购买，年缴一万二，即可锁定——」\n老张把电话挂了。",
+      "他坐了很久，看了看表。零点整，他还活着。\n第二天他去上班，发现工位已经清空，电脑搬走了。\n行政说：「您旷工七天，按制度自动离职。」\n老婆问他为什么笑。\n他说：「没事。至少保险还挺便宜的。」"
+    ]
+  },
+  {
+    t:"第 48 版",
+    tag:"黑色幽默",
+    sum:"方案改到第 47 版，他原封不动发回第 1 版，甲方说：就是这个！",
+    p:[
+      "今天是第 47 版。\n我把文件命名为「方案_final_真的final_最终确认版_47」，发过去，等了四十分钟。\n对方回：「整体不错，就是感觉还差一点。要不这样，你们再给个方向，先不要改内容。」\n我问：差哪一点。\n他说：「说不出来。就是没有那种，一眼看到就想转发的感觉。」",
+      "「能不能具体一点？」\n「你是专业还是我是专业？」\n「您是。」\n「那不就完了。」他说，「再来一版。大气一点，但是别太大；克制一点，但是要有张力。」\n我盯着输入框，打了三个字，又删了。\n连续加班第 9 天，我打开第一版方案，一个字没改，原封不动发了过去。",
+      "十分钟后，他回了一条语音，语气很激动：\n「对对对对就是这种感觉！你们前面绕了这么多圈，还是第一版最好！这就是我要的东西！」\n我回：「是的，第 48 版，我们反复推演过。」\n他发来一个竖大拇指的表情。\n那天晚上我请自己吃了顿烧烤，一边吃一边想，这活儿到底是谁有病。",
+      "年底复盘，他把我叫进会议室，说这次合作很成功，希望我把方法论沉淀一下。\n「什么方法论？」\n「就是你们从第 1 版改到第 48 版的那套东西。写成 SOP，给全公司分享。」\n我说好。\n于是我花了三个月，写了一份《从 1 到 48：内容打磨的十四个关键节点》。\n第一章第一句是：把第一版原封不动发过去。\n这份文档在内部传阅了两年，被评为公司最实用的方法论文档。"
+    ]
+  },
+  {
+    t:"十九层",
+    tag:"都市怪谈",
+    sum:"写字楼只有 18 层，凌晨加班时，电梯停在了 19。",
+    p:[
+      "我们那栋写字楼，电梯按钮从 1 排到 18，中间跳过 4、13、14。\n物业说是老板的讲究，不吉利。\n加班到凌晨，电梯里只有我一个人。数字一格一格往上跳，到我按的 18 层，门没开。\n数字变成了 19。\n门开了。走廊的灯是亮的，地砖的花纹和我那层一模一样，连消防栓上那张「已检查」的纸条都对得上。",
+      "我走出去，看见整层办公室灯火通明。\n每个人都在，都坐在自己的位置上，跟我那层的人长得一样。包括我自己——在我那个工位上，背对着门，正在敲键盘。\n我喊了一声「喂」。\n没有人抬头。只有键盘声，密密麻麻的，像下雨。\n我退了两步，按电梯。电梯来得很快。门开的时候，里面站着我们部门的老陈。\n去年心梗走的那个。",
+      "「你也上来了。」他说。\n「这是哪儿。」\n「19 层。」他说，「加班加够 3000 小时的人，都会被安排上来一次。」\n「上来干什么。」\n「看看你以后的样子。」他往办公室里指了指，「他们不用下班，不用吃饭，也不会累。挺好。就是回不去。」\n电梯门开始合。我伸手挡住。\n老陈按住开门键，看着我，忽然说：「你别挡。该你了。」",
+      "第二天，我照常上班。我的工位上空着，电脑开着，屏幕上是没写完的周报。\n行政说：「你上周不是提了离职吗？手续都办完了。」\n我说我没提。\n她翻出记录：离职申请，凌晨 3:12 提交，系统自动审批通过。\n我抬头看我们那层的电梯按钮。\n18 下面，多了一格。\n上面写着：19。"
+    ]
+  },
+  {
+    t:"群里的最后一条消息",
+    tag:"都市怪谈",
+    sum:"凌晨两点四十七，工作群弹出一条「收到」，没人承认发过。",
+    p:[
+      "凌晨两点四十七，项目群弹出一条消息。\n【周凯：收到】\n群里 27 个人，没人回。这种点回「收到」的，不是被甲方虐到失了智，就是想表现。\n第二天我问他：「你昨天半夜发什么收到？」\n他说：「我没发。我十一点就睡了。」\n我把聊天记录翻给他。时间戳清清楚楚：凌晨 2:47。",
+      "他盯着那一行看了很久，说：「这人不是我。」\n我以为是号被盗了，让他改密码。他改了，还开了两步验证。\n第三天，群里又弹出来。凌晨 2:47。\n【周凯：收到】\n这次连他自己的手机上都显示了。他坐在我对面，手机在桌上，屏幕暗着，人正在打哈欠。\n他把手机摔了，买了个新的。第四天，新手机上照样弹。第五天他请假。第六天，他把工位收了，一声没吭地走了。\nHR 说他提了离职，理由那一栏写着：我要去回消息。",
+      "他走后，群里那条「收到」没有人删。总监说别动，一动晦气。\n那个群后来改名叫「2024 项目收尾」，再后来没人说话，就那么挂着。\n上个月，我加班到凌晨两点四十七。\n群里弹出一条。\n【周凯：收到】\n后面跟着一行小字：此消息发送于三年后的今天。\n我看了眼日历。今天正好是那一天。",
+      "我打开输入框，打了两个字：收到。\n还没按发送，群里的消息先跳了出来。\n【我：收到】\n头像是我，时间戳是两分钟前。\n而两分钟前，我还没打开这个群。\n我抬头看了眼周凯空了三年的工位。\n椅子是转过来的，正对屏幕。"
+    ]
+  },
+  {
+    t:"相亲角第 108 号",
+    tag:"黑色幽默",
+    sum:"我妈把我的条件挂在人民公园，编号 108，像一台待售的二手家电。",
+    p:[
+      "人民公园相亲角，我妈给我挂了块牌子，编号 108。\n牌子是 A4 塑封的：男，1996，本科，有房（贷款 30 年），年薪 25w，无不良嗜好。\n下面一行是她自己加的：性格温和，会做饭，听妈妈话。\n我去看过一次，边上一个大爷正在给他儿子问价：「你家这个，能不能再降点？」",
+      "我妈说：「降什么降，我儿子是 985。」\n大爷说：「985 现在不稀缺了。你看那边一排都是 985。」\n我在旁边站着，像一台待售的二手家电，还挺想给自己贴个「九成新」。\n后来我算明白了一件事：在这个市场里，我不是人，我是一份资产负债表，附赠一个会做饭的功能。",
+      "有个阿姨过来，问得特别细：房子在几楼，有没有电梯，首付谁出的，写谁的名字，父母有没有退休金，以后跟不跟老人住。\n我妈一条条答，答得比面试还熟。\n最后阿姨问：「他自己想结婚吗？」\n我妈愣了两秒，说：「他想。」\n我站在旁边，没说话。\n风把一叠别人的牌子吹得哗哗响，上面写满了年龄、身高、房车、税后。",
+      "那天回家，我妈问我：「你到底想不想？」\n我说：「妈，我不是不想。我是怕你难受。」\n她坐在沙发上没说话，过了很久，把牌子从包里拿出来，抚平了一点褶子，放回桌上。\n「那我明天去，把你的号撤了。」\n第二天她照常去了。\n晚上回来，她把牌子往桌上一放。编号那一栏用水笔改过：108-B。\n「B 是备选。」她说，「备选也能挂。」"
+    ]
+  }
+];
+
+/* ================= 故事窗口逻辑 ================= */
+const readerEl = $("reader"), rDir = $("rDir"), rRead = $("rRead"),
+      rText = $("rText"), rH = $("rH"), rTag = $("rTag"), rPg = $("rPg"),
+      rFoot = $("rFoot"), rDots = $("rDots"), rScroll = $("rScroll"), rStat = $("rStat");
+
+let sIdx = 0, pIdx = 0;
+
+$("rStat").textContent = "成人向虚构 · " + STORIES.length + " 篇";
+
+function openStoryDir(){
+  rDir.style.display = "block";
+  rRead.style.display = "none";
+  rFoot.style.display = "none";
+  readerEl.classList.add("on");
+  paused = true;
+  rScroll.scrollTop = 0;
+  renderDir();
+}
+
+function renderDir(){
+  rDir.textContent = "";
+  const head = document.createElement("div");
+  head.className = "dirHead";
+  const h2 = document.createElement("h2");
+  h2.textContent = "成人向 · 深夜故事集";
+  const p = document.createElement("p");
+  p.textContent = "都市怪谈与黑色幽默 · 全部虚构 · 建议 18 岁以上阅读";
+  head.appendChild(h2); head.appendChild(p);
+  rDir.appendChild(head);
+
+  STORIES.forEach((s, i) => {
+    const it = document.createElement("div");
+    it.className = "item";
+    const no = document.createElement("div");
+    no.className = "no";
+    no.textContent = String(i + 1).padStart(2, "0");
+    const txt = document.createElement("div");
+    txt.className = "txt";
+    const h3 = document.createElement("h3");
+    h3.textContent = s.t;
+    const sp = document.createElement("p");
+    sp.textContent = s.sum;
+    txt.appendChild(h3); txt.appendChild(sp);
+    const tg = document.createElement("div");
+    tg.className = "tg";
+    tg.textContent = s.tag;
+    it.appendChild(no); it.appendChild(txt); it.appendChild(tg);
+    it.onclick = () => openStory(i);
+    rDir.appendChild(it);
+  });
+}
+
+function openStory(i){
+  sIdx = i; pIdx = 0;
+  rDir.style.display = "none";
+  rRead.style.display = "block";
+  rFoot.style.display = "flex";
+  readerEl.classList.add("on");
+  paused = true;
+  renderPage();
+}
+
+function renderPage(){
+  const s = STORIES[sIdx];
+  rTag.textContent = s.tag;
+  rH.textContent = s.t;
+  rPg.textContent = String(pIdx + 1).padStart(2, "0") + " / " + String(s.p.length).padStart(2, "0");
+  rText.textContent = "";
+  s.p[pIdx].split("\n").forEach(line => {
+    const p = document.createElement("p");
+    p.textContent = line;
+    rText.appendChild(p);
+  });
+  rDots.textContent = "";
+  s.p.forEach((_, k) => {
+    const d = document.createElement("i");
+    if (k === pIdx) d.className = "on";
+    d.onclick = () => { pIdx = k; renderPage(); };
+    rDots.appendChild(d);
+  });
+  $("rPrev").style.opacity = pIdx === 0 ? .35 : 1;
+  $("rNext").textContent = pIdx === s.p.length - 1 ? "下一篇" : "下一页";
+  rScroll.scrollTop = 0;
+  readerEl.classList.add("turn");
+  setTimeout(() => readerEl.classList.remove("turn"), 340);
+}
+
+function pageNext(){
+  const s = STORIES[sIdx];
+  if (pIdx < s.p.length - 1){ pIdx++; renderPage(); }
+  else openStory((sIdx + 1) % STORIES.length);
+}
+function pagePrev(){
+  if (pIdx > 0){ pIdx--; renderPage(); }
+  else openStoryDir();
+}
+function closeStory(){
+  readerEl.classList.remove("on");
+  paused = false;
+  resetTimer();
+}
+
+$("btnStory").onclick = openStoryDir;
+$("btnCopy").onclick = copyCurrent;
+
+/* ================= 加梗窗口 ================= */
+const writerEl = $("writer"), wListEl = $("wList"), wCountEl = $("wCount"),
+      wT = $("wT"), wD = $("wD"), wAdult = $("wAdult");
+let wIsAdult = false;
+
+function openWriter(){
+  writerEl.classList.add("on");
+  paused = true;
+  renderWList();
+  setTimeout(() => wT.focus(), 120);
+}
+function closeWriter(){
+  writerEl.classList.remove("on");
+  paused = false;
+  resetTimer();
+}
+
+wAdult.onclick = () => {
+  wIsAdult = !wIsAdult;
+  wAdult.classList.toggle("on", wIsAdult);
+};
+
+function renderWList(){
+  const arr = userMemes();
+  wCountEl.textContent = arr.length;
+  wListEl.textContent = "";
+  if (!arr.length){
+    const e = document.createElement("div");
+    e.className = "wEmpty";
+    e.textContent = "还没加过。第一条留给你自己。";
+    wListEl.appendChild(e);
+    return;
+  }
+  arr.slice().reverse().forEach(m => {
+    const row = document.createElement("div");
+    row.className = "wItem";
+    const t = document.createElement("div");
+    t.className = "wt";
+    t.textContent = m.t.replace(/[<>]/g, "");
+    const d = document.createElement("div");
+    d.className = "wd";
+    d.textContent = m.adult ? "成人区" : "热梗";
+    const del = document.createElement("div");
+    del.className = "del";
+    del.textContent = "删";
+    let armed = false, armT = null;
+    del.onclick = () => {
+      if (!armed){
+        armed = true; del.textContent = "确认删";
+        clearTimeout(armT);
+        armT = setTimeout(() => { armed = false; del.textContent = "删"; }, 2500);
+        return;
+      }
+      clearTimeout(armT);
+      saveUserMemes(userMemes().filter(x => x.id !== m.id));
+      renderWList();
+      toast("删掉了");
+    };
+    row.appendChild(t); row.appendChild(d); row.appendChild(del);
+    wListEl.appendChild(row);
+  });
+}
+
+$("wSave").onclick = () => {
+  const raw = wT.value.trim();
+  if (!raw){ toast("先写一句话"); wT.focus(); return; }
+  // 保证 < > 成对，否则高亮会串行
+  const opens = (raw.match(/</g) || []).length;
+  const closes = (raw.match(/>/g) || []).length;
+  if (opens !== closes){ toast("尖括号没配对，检查一下"); wT.focus(); return; }
+  const arr = userMemes();
+  if (arr.some(x => x.t === raw)){ toast("这条你已经加过了"); return; }
+  const item = {
+    id: "u" + Date.now().toString(36),
+    t: raw,
+    d: wD.value.trim() || "自己加的，不需要解释。",
+    c: wIsAdult ? "成人真相" : "我的梗",
+    adult: !!wIsAdult,
+    lv: 60 + Math.floor(Math.random() * 39)
+  };
+  arr.push(item);
+  if (!saveUserMemes(arr)){ toast("本地存储写不进去"); return; }
+  wT.value = ""; wD.value = "";
+  wIsAdult = false; wAdult.classList.remove("on");
+  renderWList();
+  toast("加好了，已经排进「我的梗」");
+  // 跳到刚加的那条
+  closeWriter();
+  setCat("我的梗");
+  const k = pool.findIndex(x => x.id === item.id);
+  if (k >= 0){ pos = k; paint(pool[pos], true); resetTimer(); }
+};
+
+$("btnAdd").onclick = openWriter;
+$("wClose").onclick = closeWriter;
+$("rClose").onclick = closeStory;
+$("rNext").onclick = pageNext;
+$("rPrev").onclick = pagePrev;
+$("rBack").onclick = openStoryDir;
+
+/* 启动 */
+function boot(){
+  pool = shuffle(poolFor("全部"));
+  pos = 0;
+  paint(pool[0], false);
+  requestAnimationFrame(tick);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+</script>
+</body>
+</html>
