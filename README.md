@@ -16,17 +16,17 @@
 
 | 版本 | 界面 | 内容 | 去哪儿拿 |
 | --- | --- | --- | --- |
-| **v2.0.0 · 极简版**（当前） | 白底黑字、无动效、可切深色 | 360 条梗，10 类，设置面板 + JSON 导入导出 | [Release v2.0.0](https://github.com/Cimshy/regeng-xiaochuang/releases/tag/v2.0.0) · [在线版](https://4mmjhrmx836fk.doubao.link/app/app_17k8e31m9gj) |
+| **v2.0.0 · 极简版**（当前） | 白底黑字、无动效、可切深色 | 360 条梗混成一条总流，设置面板 + JSON 导入导出 | [Release v2.0.0](https://github.com/Cimshy/regeng-xiaochuang/releases/tag/v2.0.0) · [在线版](https://4mmjhrmx836fk.doubao.link/app/app_17k8e31m9gj) |
 | v1.0.0 · 霓虹版（存档） | 黑底霓虹、故障切换、3D 悬停 | 394 条梗，4 个入口，含 7 篇成人向短篇故事与抖音热榜快照 | [Release v1.0.0](https://github.com/Cimshy/regeng-xiaochuang/releases/tag/v1.0.0) · [在线版](https://4mmjhrmx836fk.doubao.link/app/app_17kczp5gsa4) · 源码 `versions/热梗小窗-v1-霓虹版.html` |
 
 两版互不影响：v1 的 exe 内嵌的是霓虹版页面，v2 的 exe 内嵌的是极简版页面。
 
 ## 内容
 
-- **360 条**，按句子去重，分 10 类：流行、打工、生活、抽象、游戏、动漫、影视、谐音、历史、成人。
-- **成人**这一类是成年人的现实议题——房贷、彩礼、体检单、35 岁、同学会，扎心但不带性描写。
-- **我加的**：自己写的梗，存在本地，不上传。
-- 分类是顶栏一个下拉菜单，没有多余的标签页。
+- **360 条**，按句子去重，混合成一条总流，不再分类切换。
+- 其中 24 条是成年人的现实议题——房贷、彩礼、体检单、35 岁、同学会，扎心但不带性描写；不想看可以在设置里关掉。
+- **自己加的梗**直接混进总流，存在本地，不上传。
+- 底栏那行小字会显示当前这条属于哪一类（打工、抽象、游戏……），只作标注，不参与筛选。
 
 ![设置面板](docs/settings.png)
 
