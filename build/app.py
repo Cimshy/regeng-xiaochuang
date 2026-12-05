@@ -4,6 +4,51 @@ import sys
 import webview
 
 
+MUTEX_NAME = "rengeng_xiaochuang_single_instance"
+WINDOW_TITLE = "热梗小窗"
+
+
+def acquire_lock():
+    """单实例锁：已经有一个在跑，就把它的窗口叫到前面，然后自己退出。
+
+    多开会让几个进程抢同一个 WebView2 用户数据目录，最容易表现成窗口
+    卡住不动、Windows 报「停止与 Windows 交互」。
+    """
+    if sys.platform != "win32":
+        return True
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        k32 = ctypes.windll.kernel32
+        k32.CreateMutexW.restype = wintypes.HANDLE
+        k32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+        k32.GetLastError.restype = wintypes.DWORD
+
+        handle = k32.CreateMutexW(None, True, MUTEX_NAME)
+        if k32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+            u32 = ctypes.windll.user32
+            hwnd = u32.FindWindowW(None, WINDOW_TITLE)
+            if hwnd:
+                u32.ShowWindow(hwnd, 9)          # SW_RESTORE
+                u32.SetForegroundWindow(hwnd)
+            return False
+        return True
+    except Exception:
+        return True
+
+
+def storage_dir():
+    """给 WebView2 一个固定且独立的用户数据目录，避免和其他程序打架。"""
+    try:
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        path = os.path.join(base, "RegengXiaochuang", "WebView2")
+        os.makedirs(path, exist_ok=True)
+        return path
+    except Exception:
+        return None
+
+
 def write_clipboard(text):
     """直接用 Win32 写剪贴板，绕开 WebView 里的权限限制。"""
     try:
@@ -103,9 +148,14 @@ class Api:
         return True
 
     def quit(self):
-        if self.win:
-            self.win.destroy()
-        return True
+        # 直接结束进程：走 win.destroy() 时若 WebView 正在渲染，UI 线程会
+        # 僵在消息循环里，表现为点了关闭窗口还在、之后再点就整体卡死。
+        try:
+            if self.win:
+                self.win.destroy()
+        except Exception:
+            pass
+        os._exit(0)
 
     def toggle_top(self):
         if not self.win:
@@ -116,6 +166,15 @@ class Api:
 
     def copy(self, text):
         return write_clipboard(str(text or ""))
+
+    def resize(self, w, h):
+        if not self.win:
+            return False
+        try:
+            self.win.resize(max(520, int(w)), max(400, int(h)))
+            return True
+        except Exception:
+            return False
 
 
 def base_dir():
@@ -138,11 +197,11 @@ def find_html():
     return None
 
 
-FALLBACK = """<!doctype html><html><body style="margin:0;background:#05050a;color:#f4f4f8;
+FALLBACK = """<!doctype html><html><body style="margin:0;background:#f7f7f5;color:#111214;
 font-family:'Microsoft YaHei',sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">
 <div style="text-align:center;line-height:2">
-<div style="font-size:18px;font-weight:700;letter-spacing:.1em">没找到 热梗小窗.html</div>
-<div style="font-size:12px;color:#7c8194">把它放在本程序同一目录，再启动一次。</div>
+<div style="font-size:16px;font-weight:600;letter-spacing:.06em">没找到 热梗小窗.html</div>
+<div style="font-size:12px;color:#6b7280">把它放在本程序同一目录，再启动一次。</div>
 </div></body></html>"""
 
 
@@ -159,6 +218,21 @@ def center_pos(w, h):
 
 
 def main():
+    if not acquire_lock():
+        return
+
+    # 高分屏下按物理像素渲染，窗口与文字不会发虚
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        except Exception:
+            try:
+                ctypes.windll.user32.SetProcessDPIAware()
+            except Exception:
+                pass
+
     api = Api()
     page = find_html()
 
@@ -168,26 +242,34 @@ def main():
             html=FALLBACK,
             width=520,
             height=240,
-            background_color="#05050a",
+            background_color="#f7f7f5",
         )
     else:
-        x, y = center_pos(1000, 680)
+        x, y = center_pos(980, 620)
         window = webview.create_window(
             "热梗小窗",
             page,
-            width=1000,
-            height=680,
+            width=980,
+            height=620,
             x=x,
             y=y,
-            min_size=(560, 420),
+            min_size=(520, 400),
             frameless=True,
             easy_drag=True,
-            background_color="#05050a",
+            background_color="#f7f7f5",
             js_api=api,
         )
 
     api.bind(window)
-    webview.start()
+    start_kwargs = {"private_mode": False}
+    store = storage_dir()
+    if store:
+        start_kwargs["storage_path"] = store
+    try:
+        webview.start(**start_kwargs)
+    except TypeError:
+        # 老版本 pywebview 不认 storage_path
+        webview.start(private_mode=False)
 
 
 if __name__ == "__main__":
