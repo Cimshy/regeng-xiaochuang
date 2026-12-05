@@ -17,6 +17,12 @@
     --btnHover:#f0f0ed;
     --solid:#111214;
     --solidText:#ffffff;
+    --edge1:#e7aec8;
+    --edge2:#bda9ee;
+    --edge3:#a3d8e2;
+    --edge4:#dcd3ef;
+    --tagBg:#f0f0ed;
+    --tagFg:#111214;
   }
   html[data-theme="dark"]{
     --bg:#16171a;
@@ -30,6 +36,17 @@
     --btnHover:#2b2e33;
     --solid:#f1f2f4;
     --solidText:#111214;
+    --edge1:#ff2e88;
+    --edge2:#8b5cf6;
+    --edge3:#22d3ee;
+    --edge4:#f0abfc;
+    --tagBg:#2b2e33;
+    --tagFg:#f1f2f4;
+  }
+  @property --ang{
+    syntax:"<angle>";
+    inherits:false;
+    initial-value:0deg;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;}
@@ -96,8 +113,36 @@
   .stage:hover .stageHint{opacity:1;}
   .stage.showhint .stageHint{opacity:1;}
   .stage:active .stageInner{opacity:.55;}
+
+  /* 卡片：背景跟随主题，边框是一圈缓慢流动的渐变 */
+  .card{
+    position:relative;border:1px solid transparent;border-radius:14px;
+    padding:26px 30px 28px;
+    background:
+      linear-gradient(var(--panel), var(--panel)) padding-box,
+      conic-gradient(from var(--ang),
+        var(--edge1), var(--edge2), var(--edge3), var(--edge4), var(--edge1)) border-box;
+    animation: edgeSpin 9s linear infinite;
+  }
+  @keyframes edgeSpin{ to{ --ang:360deg; } }
+  @media (prefers-reduced-motion: reduce){
+    .card{animation:none;}
+  }
+
+  .cardTop{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .tag{
+    font-size:11px;line-height:1;padding:5px 8px;border-radius:4px;
+    background:var(--tagBg);color:var(--tagFg);letter-spacing:.02em;
+  }
+  .heat{font-size:11px;color:var(--faint);letter-spacing:.04em;}
+  .heat b{font-weight:600;color:var(--muted);}
+  .cardIdx{margin-left:auto;font-size:11px;color:var(--faint);letter-spacing:.08em;font-variant-numeric:tabular-nums;}
+
   .quote{
-    font-size:clamp(26px, 4.9vw, 60px);line-height:1.45;font-weight:600;letter-spacing:.01em;
+    font-size:clamp(24px, 4.2vw, 52px);line-height:1.45;font-weight:600;letter-spacing:.01em;
     word-break:break-word;
   }
   .quote strong{
@@ -214,6 +259,8 @@
     .stage{padding:24px 22px;}
     .quote{font-size:26px;}
     .desc{font-size:12.5px;}
+    .card{padding:20px 18px 22px;}
+    .cardTop{margin-bottom:14px;gap:8px;}
     .foot{padding:10px 12px 12px;}
     .foot .acts{margin-left:0;width:100%;justify-content:space-between;}
     .btn{flex:1 1 auto;text-align:center;padding:0 8px;}
@@ -252,8 +299,15 @@
 
   <main class="stage" id="stage" title="点一下换一条，双击复制">
     <div class="stageInner">
-      <p class="quote" id="quote"></p>
-      <p class="desc" id="desc"></p>
+      <article class="card" id="card">
+        <div class="cardTop">
+          <span class="tag" id="tag">生活梗</span>
+          <span class="heat">热度 <b id="heat">86%</b></span>
+          <span class="cardIdx" id="cardIdx">001 / 360</span>
+        </div>
+        <p class="quote" id="quote"></p>
+        <p class="desc" id="desc"></p>
+      </article>
     </div>
     <span class="stageHint" id="stageHint">点一下，换一条</span>
   </main>
@@ -700,6 +754,7 @@ const PREF_KEY = "rg_prefs_v2";
 /* ================= 状态 ================= */
 const $ = id => document.getElementById(id);
 const quoteEl = $("quote"), descEl = $("desc"), idxEl = $("idx"),
+      tagEl = $("tag"), heatEl = $("heat"), cardIdxEl = $("cardIdx"),
       stageEl = $("stage"),
       progEl = $("prog"), progBar = $("progBar");
 
@@ -764,12 +819,29 @@ function renderQuote(text){
     }
   });
   const n = text.replace(/[<>]/g, "").length;
-  const w = window.innerWidth;
-  const base = n <= 12 ? 52 : n <= 20 ? 44 : n <= 30 ? 36 : n <= 42 ? 30 : 25;
-  const scale = Math.min(1.1, Math.max(0.6, w / 900));
+  const w = Math.min(window.innerWidth, 1100);
+  const base = n <= 12 ? 46 : n <= 20 ? 39 : n <= 30 ? 32 : n <= 42 ? 27 : 22;
+  const scale = Math.min(1.05, Math.max(0.62, w / 980));
   quoteEl.style.fontSize = Math.round(base * scale) + "px";
   quoteEl.classList.toggle("long", n > 30 && n <= 46);
   quoteEl.classList.toggle("long2", n > 46);
+}
+
+/* 标签名与热度：热度由句子哈希得出，同一条永远一样 */
+const TAG_NAME = {
+  "流行":"流行梗", "打工":"打工牛马", "生活":"生活梗", "抽象":"抽象",
+  "游戏":"游戏梗", "动漫":"动漫梗", "影视":"影视梗", "谐音":"谐音梗",
+  "历史":"历史梗", "成人":"成人区"
+};
+const FILTER_NAME = {all:"全部", meme:"热梗", adult:"成人区", mine:"我的梗"};
+
+function heatOf(text){
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++){
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 62 + ((h >>> 0) % 37);
 }
 
 function paint(item){
@@ -783,13 +855,19 @@ function paint(item){
       filter === "mine" ? "去设置里加一条，会出现在这里和全部里。" :
       "换个标签看看。";
     descEl.classList.remove("empty");
-    idxEl.textContent = "000 / 000";
+    tagEl.textContent = "—";
+    heatEl.textContent = "—";
+    cardIdxEl.textContent = "000 / 000";
+    idxEl.textContent = FILTER_NAME[filter] + " · 0 条";
     return;
   }
   renderQuote(item.t || "");
   descEl.textContent = item.d || "";
   descEl.classList.toggle("empty", !item.d);
-  idxEl.textContent = String(pos + 1).padStart(3, "0") + " / " + String(pool.length).padStart(3, "0") + " · " + (item.c || "");
+  tagEl.textContent = TAG_NAME[item.c] || item.c || "热梗";
+  heatEl.textContent = heatOf((item.t || "") + (item.d || "")) + "%";
+  cardIdxEl.textContent = String(pos + 1).padStart(3, "0") + " / " + String(pool.length).padStart(3, "0");
+  idxEl.textContent = FILTER_NAME[filter] + " · " + pool.length + " 条";
 }
 
 function show(i){
