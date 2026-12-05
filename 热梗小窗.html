@@ -81,7 +81,8 @@
   .brand span{font-size:10px;color:var(--dim);letter-spacing:.22em;}
 
   .tabs{
-    display:flex;gap:4px;flex:1 1 auto;justify-content:flex-start;
+    display:flex;gap:4px;flex:1 1 auto;
+    justify-content:center;justify-content:safe center;
     overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;
     padding:2px 10px;
     mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
@@ -190,6 +191,7 @@
   .tag.l{background:#3fa9f5;color:#04131f;}
   .tag.m{background:#c9a227;color:#1a1403;}
   .tag.n{background:#e6e9ef;color:#0a0a0a;}
+  .tag.o{background:#b388ff;color:#150a24;}
   .tm{
     font-size:10px;letter-spacing:.1em;color:#8b90a3;
     padding:5px 7px;border-radius:5px;
@@ -343,6 +345,64 @@
   }
   .toast.on{opacity:1;transform:translate(-50%,0);}
 
+  /* ===== 加梗窗口 ===== */
+  .writer{
+    position:fixed;inset:0;z-index:21;display:none;flex-direction:column;
+    background:radial-gradient(ellipse at 50% 0%,rgba(20,60,80,.5),rgba(4,4,9,.97) 62%),rgba(4,4,9,.97);
+    backdrop-filter:blur(20px) saturate(140%);
+  }
+  .writer.on{display:flex;}
+  .wForm{max-width:640px;margin:0 auto;}
+  .wLabel{font-size:10.5px;letter-spacing:.16em;color:var(--dim);margin:0 0 8px;}
+  .wInput,.wArea{
+    width:100%;color:#fff;font-family:inherit;font-size:15px;letter-spacing:.02em;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;padding:12px 14px;outline:none;transition:.2s;
+    margin-bottom:18px;
+  }
+  .wArea{height:88px;resize:none;line-height:1.7;font-size:13.5px;}
+  .wInput::placeholder,.wArea::placeholder{color:rgba(255,255,255,.26);}
+  .wInput:focus,.wArea:focus{
+    border-color:rgba(198,255,61,.5);background:rgba(198,255,61,.05);
+    box-shadow:0 0 0 3px rgba(198,255,61,.08);
+  }
+  .wRow{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .wChk{
+    display:flex;align-items:center;gap:8px;cursor:pointer;
+    font-size:11px;letter-spacing:.08em;color:#c9cede;
+    padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.03);transition:.18s;
+  }
+  .wChk i{
+    width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.3);
+    display:block;transition:.18s;
+  }
+  .wChk.on{border-color:rgba(255,46,136,.55);color:#ffd8e8;background:rgba(255,46,136,.1);}
+  .wChk.on i{background:var(--neon1);border-color:var(--neon1);box-shadow:0 0 10px rgba(255,46,136,.6);}
+  .wRow .btn.main{margin-left:auto;height:32px;}
+  .wTip{font-size:10.5px;color:rgba(255,255,255,.32);letter-spacing:.06em;line-height:1.8;margin-bottom:26px;}
+  .wListT{
+    font-size:10.5px;letter-spacing:.2em;color:var(--dim);
+    padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px;
+  }
+  .wListT span{color:var(--lime);}
+  .wList{display:flex;flex-direction:column;gap:8px;padding-bottom:40px;}
+  .wItem{
+    display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:9px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  }
+  .wItem .wt{flex:1 1 auto;font-size:12.5px;color:#e8eaf2;line-height:1.5;
+    overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;}
+  .wItem .wd{flex:0 0 auto;font-size:9.5px;color:rgba(255,255,255,.34);letter-spacing:.1em;}
+  .wItem .del{
+    flex:0 0 auto;font-size:10px;color:rgba(255,255,255,.45);cursor:pointer;
+    padding:4px 8px;border-radius:6px;border:1px solid transparent;transition:.16s;
+  }
+  .wItem .del:hover{color:#ff6b8a;border-color:rgba(255,107,138,.4);background:rgba(255,107,138,.08);}
+  .wEmpty{font-size:11.5px;color:rgba(255,255,255,.24);padding:6px 2px 20px;letter-spacing:.06em;}
+  .btn.add:hover{border-color:rgba(198,255,61,.5);color:var(--lime);box-shadow:0 0 16px rgba(198,255,61,.18);}
+  .btn.add:active{transform:scale(.96);}
+
   /* 小窗口适配 */
   @media (max-width: 720px){
     .stage{padding:0 26px;}
@@ -423,8 +483,12 @@
   <!-- ===== 底栏 ===== -->
   <div class="foot">
     <div class="prog"><i id="prog"></i></div>
-    <div class="hint"><kbd>空格</kbd> 换一条 · <kbd>←</kbd> 回看 · <kbd>C</kbd> 复制 · <kbd>S</kbd> 故事</div>
+    <div class="hint"><kbd>空格</kbd> 换一条 · <kbd>C</kbd> 复制 · <kbd>N</kbd> 加梗 · <kbd>S</kbd> 故事</div>
     <div class="nav">
+      <div class="btn add" id="btnAdd" title="加一条自己的梗">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        加梗
+      </div>
       <div class="btn copy" id="btnCopy" title="复制当前这条">
         <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M6 15H5a2 2 0 01-2-2V5a2 2 0 012-2h8a2 2 0 012 2v1"/></svg>
         复制
@@ -446,6 +510,30 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ===== 加梗窗口 ===== -->
+<div class="writer" id="writer">
+  <div class="rBar">
+    <div class="rt">加梗<i>·</i>写一条</div>
+    <div class="rs" id="wStat">存在本机 · 只属于你</div>
+    <div class="x" id="wClose" title="关闭">✕</div>
+  </div>
+  <div class="rScroll">
+    <div class="wForm">
+      <div class="wLabel">一句话（用 &lt; &gt; 包住要高亮的片段）</div>
+      <input class="wInput" id="wT" maxlength="48" placeholder="比如：&lt;上班如上坟&gt;，周末如假释。">
+      <div class="wLabel">解读（可以不写）</div>
+      <textarea class="wArea" id="wD" maxlength="120" placeholder="一句话戳破它，别超过两行。"></textarea>
+      <div class="wRow">
+        <div class="wChk" id="wAdult"><i></i><span>放进成人区</span></div>
+        <div class="btn main" id="wSave">存进梗库</div>
+      </div>
+      <div class="wTip">存在这台电脑的浏览器里，换机器不同步。加的梗会出现在「全部」和「我的梗」。</div>
+      <div class="wListT">我加的梗 <span id="wCount">0</span></div>
+      <div class="wList" id="wList"></div>
+    </div>
+  </div>
+</div>
 
 <!-- ===== 故事窗口 ===== -->
 <div class="reader" id="reader">
@@ -938,8 +1026,8 @@ const LIST = [
 ];
 
 /* ================= 状态 ================= */
-const CATS = ["全部","抖音热搜","年度热梗","考古老梗","游戏梗","视频梗","动漫梗","谐音梗","生活梗","历史梗","名人梗","打工牛马","抽象烂梗","成人真相","赛博趣事"];
-const CAT_CLASS = {"打工牛马":"", "抽象烂梗":"b", "成人真相":"c", "赛博趣事":"d", "年度热梗":"e", "考古老梗":"f", "抖音热搜":"g", "游戏梗":"h", "视频梗":"i", "动漫梗":"j", "谐音梗":"k", "生活梗":"l", "历史梗":"m", "名人梗":"n"};
+const CATS = ["全部","热梗","成人区","我的梗"];
+const CAT_CLASS = {"打工牛马":"", "抽象烂梗":"b", "成人真相":"c", "赛博趣事":"d", "年度热梗":"e", "考古老梗":"f", "抖音热搜":"g", "游戏梗":"h", "视频梗":"i", "动漫梗":"j", "谐音梗":"k", "生活梗":"l", "历史梗":"m", "名人梗":"n", "我的梗":"o"};
 
 /* 按句子去重，保留首次出现的一条 */
 const BASE = (() => {
@@ -1030,6 +1118,28 @@ function paint(item, animate){
   }, 150);
 }
 
+/* 自己加的梗：存本地 */
+const USER_KEY = "rg_memes_v1";
+function userMemes(){
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e){ return []; }
+}
+function saveUserMemes(arr){
+  try { localStorage.setItem(USER_KEY, JSON.stringify(arr)); return true; }
+  catch (e){ return false; }
+}
+/* 四个分类对应的池子 */
+function poolFor(c){
+  const all = BASE.concat(userMemes());
+  if (c === "热梗") return all.filter(x => x.c !== "成人真相" && !x.adult);
+  if (c === "成人区") return all.filter(x => x.c === "成人真相" || x.adult);
+  if (c === "我的梗") return userMemes();
+  return all;
+}
+
 function setCat(c){
   cat = c;
   [...tabsEl.children].forEach(t => {
@@ -1037,9 +1147,21 @@ function setCat(c){
     t.classList.toggle("on", on);
     if (on) t.scrollIntoView({block:"nearest", inline:"center"});
   });
-  pool = c === "全部" ? shuffle(BASE) : shuffle(BASE.filter(x => x.c === c));
+  pool = shuffle(poolFor(c));
   pos = 0;
   hist = [];
+  if (!pool.length){
+    quoteEl.textContent = "这里还空着";
+    descEl.textContent = c === "我的梗" ? "点右下角「加梗」，把你自己的那句写进来。" : "换个分类看看。";
+    tagEl.textContent = c;
+    tagEl.className = "tag " + (CAT_CLASS[c] || "");
+    tmEl.style.display = "none";
+    idxEl.textContent = "000 / 000";
+    heatEl.textContent = "0";
+    [...barsEl.children].forEach(b => b.classList.remove("on"));
+    resetTimer();
+    return;
+  }
   paint(pool[0], true);
   resetTimer();
 }
@@ -1092,6 +1214,12 @@ stageEl.addEventListener("click", e => {
   if (e.target.closest(".card")) next(false);
 });
 document.addEventListener("keydown", e => {
+  if (writerEl.classList.contains("on")){
+    if (e.key === "Escape"){ closeWriter(); }
+    else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ $("wSave").click(); }
+    return;
+  }
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (readerEl.classList.contains("on")){
     if (e.key === "Escape"){ closeStory(); }
     else if (e.key === "ArrowRight" || e.code === "Space"){ e.preventDefault(); pageNext(); }
@@ -1099,6 +1227,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.key.toLowerCase() === "s"){ e.preventDefault(); openStoryDir(); return; }
+  if (e.key.toLowerCase() === "n"){ e.preventDefault(); openWriter(); return; }
   if (e.key.toLowerCase() === "c"){ e.preventDefault(); copyCurrent(); return; }
   if (e.code === "Space"){ e.preventDefault(); next(false); }
   else if (e.key === "ArrowRight"){ next(false); }
@@ -1371,6 +1500,102 @@ function closeStory(){
 
 $("btnStory").onclick = openStoryDir;
 $("btnCopy").onclick = copyCurrent;
+
+/* ================= 加梗窗口 ================= */
+const writerEl = $("writer"), wListEl = $("wList"), wCountEl = $("wCount"),
+      wT = $("wT"), wD = $("wD"), wAdult = $("wAdult");
+let wIsAdult = false;
+
+function openWriter(){
+  writerEl.classList.add("on");
+  paused = true;
+  renderWList();
+  setTimeout(() => wT.focus(), 120);
+}
+function closeWriter(){
+  writerEl.classList.remove("on");
+  paused = false;
+  resetTimer();
+}
+
+wAdult.onclick = () => {
+  wIsAdult = !wIsAdult;
+  wAdult.classList.toggle("on", wIsAdult);
+};
+
+function renderWList(){
+  const arr = userMemes();
+  wCountEl.textContent = arr.length;
+  wListEl.textContent = "";
+  if (!arr.length){
+    const e = document.createElement("div");
+    e.className = "wEmpty";
+    e.textContent = "还没加过。第一条留给你自己。";
+    wListEl.appendChild(e);
+    return;
+  }
+  arr.slice().reverse().forEach(m => {
+    const row = document.createElement("div");
+    row.className = "wItem";
+    const t = document.createElement("div");
+    t.className = "wt";
+    t.textContent = m.t.replace(/[<>]/g, "");
+    const d = document.createElement("div");
+    d.className = "wd";
+    d.textContent = m.adult ? "成人区" : "热梗";
+    const del = document.createElement("div");
+    del.className = "del";
+    del.textContent = "删";
+    let armed = false, armT = null;
+    del.onclick = () => {
+      if (!armed){
+        armed = true; del.textContent = "确认删";
+        clearTimeout(armT);
+        armT = setTimeout(() => { armed = false; del.textContent = "删"; }, 2500);
+        return;
+      }
+      clearTimeout(armT);
+      saveUserMemes(userMemes().filter(x => x.id !== m.id));
+      renderWList();
+      toast("删掉了");
+    };
+    row.appendChild(t); row.appendChild(d); row.appendChild(del);
+    wListEl.appendChild(row);
+  });
+}
+
+$("wSave").onclick = () => {
+  const raw = wT.value.trim();
+  if (!raw){ toast("先写一句话"); wT.focus(); return; }
+  // 保证 < > 成对，否则高亮会串行
+  const opens = (raw.match(/</g) || []).length;
+  const closes = (raw.match(/>/g) || []).length;
+  if (opens !== closes){ toast("尖括号没配对，检查一下"); wT.focus(); return; }
+  const arr = userMemes();
+  if (arr.some(x => x.t === raw)){ toast("这条你已经加过了"); return; }
+  const item = {
+    id: "u" + Date.now().toString(36),
+    t: raw,
+    d: wD.value.trim() || "自己加的，不需要解释。",
+    c: wIsAdult ? "成人真相" : "我的梗",
+    adult: !!wIsAdult,
+    lv: 60 + Math.floor(Math.random() * 39)
+  };
+  arr.push(item);
+  if (!saveUserMemes(arr)){ toast("本地存储写不进去"); return; }
+  wT.value = ""; wD.value = "";
+  wIsAdult = false; wAdult.classList.remove("on");
+  renderWList();
+  toast("加好了，已经排进「我的梗」");
+  // 跳到刚加的那条
+  closeWriter();
+  setCat("我的梗");
+  const k = pool.findIndex(x => x.id === item.id);
+  if (k >= 0){ pos = k; paint(pool[pos], true); resetTimer(); }
+};
+
+$("btnAdd").onclick = openWriter;
+$("wClose").onclick = closeWriter;
 $("rClose").onclick = closeStory;
 $("rNext").onclick = pageNext;
 $("rPrev").onclick = pagePrev;
@@ -1378,7 +1603,7 @@ $("rBack").onclick = openStoryDir;
 
 /* 启动 */
 function boot(){
-  pool = shuffle(BASE);
+  pool = shuffle(poolFor("全部"));
   pos = 0;
   paint(pool[0], false);
   requestAnimationFrame(tick);
