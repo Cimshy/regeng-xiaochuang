@@ -136,42 +136,45 @@ class Api:
     """暴露给页面 JS 的窗口控制。"""
 
     def __init__(self):
-        self.win = None
+        # 注意：不能把 webview Window 对象挂在对外暴露的 api 上。
+        # pywebview 会遍历 api 的非下划线属性做 JS 暴露，一旦进到
+        # WinForms 原生控件代理，pythonnet 反射会无限递归导致卡死。
+        self._win = None
         self.top = False
 
     def bind(self, win):
-        self.win = win
+        self._win = win
 
     def minimize(self):
-        if self.win:
-            self.win.minimize()
+        if self._win:
+            self._win.minimize()
         return True
 
     def quit(self):
         # 直接结束进程：走 win.destroy() 时若 WebView 正在渲染，UI 线程会
         # 僵在消息循环里，表现为点了关闭窗口还在、之后再点就整体卡死。
         try:
-            if self.win:
-                self.win.destroy()
+            if self._win:
+                self._win.destroy()
         except Exception:
             pass
         os._exit(0)
 
     def toggle_top(self):
-        if not self.win:
+        if not self._win:
             return False
         self.top = not self.top
-        self.win.on_top = self.top
+        self._win.on_top = self.top
         return self.top
 
     def copy(self, text):
         return write_clipboard(str(text or ""))
 
     def resize(self, w, h):
-        if not self.win:
+        if not self._win:
             return False
         try:
-            self.win.resize(max(520, int(w)), max(400, int(h)))
+            self._win.resize(max(520, int(w)), max(400, int(h)))
             return True
         except Exception:
             return False
