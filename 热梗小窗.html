@@ -1255,6 +1255,12 @@ function closeWin(){
 $("btnMin").onclick = hideWin;
 $("btnClose").onclick = closeWin;
 
+/* 底栏四个动作按钮 */
+$("btnPrev").onclick = () => prev();
+$("btnNext").onclick = () => next(false);
+$("btnRand").onclick = () => next(true);
+$("btnCopy").onclick = () => copyCurrent();
+
 /* 右下角拖拽调整窗口大小 */
 $("grip").addEventListener("pointerdown", e => {
   if (!isShell()) return;
